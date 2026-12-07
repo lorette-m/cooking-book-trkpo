@@ -5,9 +5,8 @@ from datetime import timedelta
 # --- Аккаунт (F_Auth_1, NF_Limit_38) ---
 LOGIN_MIN_LEN = 3
 LOGIN_MAX_LEN = 32
-# Требований к паролю в HLD нет — значения предложены разработчиком, согласовать с командой.
 PASSWORD_MIN_LEN = 8
-PASSWORD_MAX_LEN = 128
+PASSWORD_MAX_LEN = 64
 
 # --- Токены ---
 ACCESS_TOKEN_TTL = timedelta(minutes=15)
