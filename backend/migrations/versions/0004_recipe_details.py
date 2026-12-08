@@ -8,6 +8,30 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.execute("LOCK TABLE recipes IN ACCESS EXCLUSIVE MODE")
+    op.execute(
+        """
+        DO $$
+        DECLARE
+            invalid_ids text;
+        BEGIN
+            SELECT string_agg(id::text, ', ' ORDER BY id)
+            INTO invalid_ids
+            FROM recipes
+            WHERE char_length(title) NOT BETWEEN 3 AND 150
+               OR servings NOT BETWEEN 1 AND 1000;
+
+            IF invalid_ids IS NOT NULL THEN
+                RAISE EXCEPTION USING
+                    MESSAGE = '0004_recipe_details: invalid legacy recipes',
+                    DETAIL = 'Recipe IDs: ' || invalid_ids,
+                    HINT = 'Set titles to 3–150 characters and servings to 1–1000. '
+                           'See the README before retrying the migration.';
+            END IF;
+        END
+        $$;
+        """
+    )
     op.create_check_constraint(
         "ck_recipes_title_len", "recipes", "char_length(title) BETWEEN 3 AND 150"
     )
