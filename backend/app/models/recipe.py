@@ -79,3 +79,21 @@ class RecipeStep(Base):
     step_no: Mapped[int]
     description: Mapped[str] = mapped_column(Text)
     photo_key: Mapped[str | None] = mapped_column(String)
+
+
+class RecipeCategory(Base):
+    __tablename__ = "recipe_categories"
+
+    recipe_id: Mapped[int] = mapped_column(
+        ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True
+    )
+    category_id: Mapped[int] = mapped_column(primary_key=True)
+
+
+class RecipeDietTag(Base):
+    __tablename__ = "recipe_diet_tags"
+
+    recipe_id: Mapped[int] = mapped_column(
+        ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True
+    )
+    diet_tag_id: Mapped[int] = mapped_column(primary_key=True)
