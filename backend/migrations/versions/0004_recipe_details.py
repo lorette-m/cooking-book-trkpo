@@ -26,7 +26,7 @@ def upgrade() -> None:
                     MESSAGE = '0004_recipe_details: invalid legacy recipes',
                     DETAIL = 'Recipe IDs: ' || invalid_ids,
                     HINT = 'Set titles to 3–150 characters and servings to 1–1000. '
-                           'See the README before retrying the migration.';
+                           'Correct the rows by ID, then rerun alembic upgrade head.';
             END IF;
         END
         $$;
