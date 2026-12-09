@@ -2,9 +2,9 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.core.constants import RECIPE_MAX_DIET_TAGS
+from app.core.constants import POSTGRES_INTEGER_MAX, RECIPE_MAX_DIET_TAGS
 
-DietTagId = Annotated[int, Field(strict=True, gt=0)]
+DietTagId = Annotated[int, Field(strict=True, gt=0, le=POSTGRES_INTEGER_MAX)]
 
 
 class DietPreferences(BaseModel):
