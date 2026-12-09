@@ -16,6 +16,17 @@ async def cleanup() -> int:
         await engine.dispose()
 
 
+async def cleanup_photos() -> int:
+    from app.core.db import SessionLocal, engine
+    from app.modules.uploads.service import UploadsService
+
+    try:
+        async with SessionLocal() as session:
+            return await UploadsService(session).cleanup_orphans()
+    finally:
+        await engine.dispose()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -24,6 +35,7 @@ def main() -> None:
     download.add_argument("--output", type=Path, default=SNAPSHOT)
     seed = commands.add_parser("seed-ingredients", help="Import the ingredient CSV into PostgreSQL")
     seed.add_argument("--input", type=Path, default=SNAPSHOT)
+    commands.add_parser("cleanup-photos", help="Delete unreferenced photos")
     args = parser.parse_args()
 
     if args.command == "cleanup":
@@ -35,6 +47,9 @@ def main() -> None:
     elif args.command == "seed-ingredients":
         inserted = asyncio.run(seed_ingredients(args.input))
         print(f"Inserted ingredients: {inserted}")
+    elif args.command == "cleanup-photos":
+        deleted = asyncio.run(cleanup_photos())
+        print(f"Deleted unreferenced photos: {deleted}")
 
 
 if __name__ == "__main__":
