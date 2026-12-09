@@ -80,7 +80,16 @@ class UploadsService:
         storage = await storage_call(get_storage)
         cutoff = datetime.now(UTC) - UPLOAD_ORPHAN_AGE
         deleted = 0
-        for key in await storage_call(storage.find_old_photos, cutoff):
+        for key in await storage_call(storage.find_old_objects, "tmp/", cutoff):
+            match = fullmatch(r"tmp/([0-9]+)/([0-9a-f]{32})\.(?:jpg|png|webp)", key)
+            if match is None:
+                continue
+            async with self.session.begin():
+                await self.repo.lock_photo(f"photos/{match[1]}/{match[2]}.jpg")
+                if await storage_call(storage.is_old, key, cutoff):
+                    await storage_call(storage.delete, key)
+                    deleted += 1
+        for key in await storage_call(storage.find_old_objects, "photos/", cutoff):
             photo_key = (
                 key.removesuffix("_thumb.jpg") + ".jpg" if key.endswith("_thumb.jpg") else key
             )

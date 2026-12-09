@@ -81,9 +81,9 @@ class StorageClient:
     def delete(self, key: str) -> None:
         self.client.delete_object(Bucket=self.bucket, Key=key)
 
-    def find_old_photos(self, cutoff: datetime) -> list[str]:
+    def find_old_objects(self, prefix: str, cutoff: datetime) -> list[str]:
         paginator = self.client.get_paginator("list_objects_v2")
-        pages = paginator.paginate(Bucket=self.bucket, Prefix="photos/")
+        pages = paginator.paginate(Bucket=self.bucket, Prefix=prefix)
         return [
             item["Key"]
             for page in pages
