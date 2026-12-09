@@ -13,6 +13,9 @@ services:
       timeout: 3s
       retries: 12
 
+  redis:
+    image: redis:7-alpine
+
   api:
     image: python:3.12-slim
     working_dir: /srv/backend
@@ -22,6 +25,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
     command:
       - sh
       - -ec

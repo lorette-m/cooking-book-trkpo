@@ -24,3 +24,8 @@ MAX_FOLDER_RECIPES = 100  # рецептов в пользовательской
 # --- Пагинация (по умолчанию страницы по 3, подгрузка блоками по 10) ---
 DEFAULT_PER_PAGE = 3
 MAX_PER_PAGE = 50
+DICT_INGREDIENTS_LIMIT = 50
+DICTIONARY_NAME_MAX_LEN = 30
+DICTIONARY_CACHE_TTL_SECONDS = 3600
+CATALOG_CACHE_TTL_SECONDS = 60
+REDIS_TIMEOUT_SECONDS = 0.05
