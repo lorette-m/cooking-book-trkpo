@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://recipes:recipes@postgres:5432/recipes"
     jwt_secret: str
     jwt_algorithm: str = "HS256"
+    redis_url: str = "redis://redis:6379/0"
 
 
 @lru_cache
