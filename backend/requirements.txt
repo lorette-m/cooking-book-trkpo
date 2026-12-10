@@ -15,6 +15,8 @@ argon2-cffi-bindings==26.2.0
     # via argon2-cffi
 asyncpg==0.32.0
     # via -r requirements.in
+boto3==1.44.12
+botocore==1.44.12
 cffi==2.1.1
     # via argon2-cffi-bindings
 click==8.5.1
@@ -29,12 +31,14 @@ httptools==0.9.0
     # via uvicorn
 idna==3.20
     # via anyio
+jmespath==1.1.0
 mako==1.4.3
     # via alembic
 markupsafe==3.0.4
     # via mako
 opentelemetry-api==1.45.2
     # via fastapi
+pillow==13.0.0
 pycparser==3.12 ; implementation_name != 'PyPy'
     # via cffi
 pydantic==2.14.4
@@ -47,12 +51,15 @@ pydantic-settings==2.16.3
     # via -r requirements.in
 pyjwt==2.15.1
     # via -r requirements.in
+python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
     # via
     #   pydantic-settings
     #   uvicorn
 pyyaml==6.0.4
     # via uvicorn
+s3transfer==0.19.3
+six==1.17.0
 sqlalchemy==2.1.9
     # via
     #   -r requirements.in
@@ -76,6 +83,7 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
+urllib3==2.8.0
 uvicorn==0.54.0
     # via -r requirements.in
 uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
