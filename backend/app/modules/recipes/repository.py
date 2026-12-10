@@ -1,10 +1,11 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.recipe import Recipe, RecipeCategory, RecipeDietTag, RecipeIngredient, RecipeStep
 from app.modules.recipes.schemas import RecipeInput
+from app.schemas.recipe_card import RecipeCard
 
 
 class RecipeRepository:
@@ -47,3 +48,21 @@ class RecipeRepository:
             + [RecipeCategory(recipe_id=recipe_id, category_id=id_) for id_ in data.dish_categories]
             + [RecipeDietTag(recipe_id=recipe_id, diet_tag_id=id_) for id_ in data.diet_tags]
         )
+
+    async def list_my(
+        self, author_id: int, page: int, per_page: int
+    ) -> tuple[list[RecipeCard], int]:
+        await self.session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        recipes = select(Recipe.id).where(Recipe.author_id == author_id)
+        total = await self.session.scalar(select(func.count()).select_from(recipes.subquery())) or 0
+        offset = (page - 1) * per_page
+        if offset >= total:
+            return [], total
+        cards = (
+            recipes.with_only_columns(*(getattr(Recipe, name) for name in RecipeCard.model_fields))
+            .order_by(Recipe.id.desc())
+            .offset(offset)
+            .limit(per_page)
+        )
+        result = await self.session.execute(cards)
+        return [RecipeCard.model_validate(row) for row in result.mappings()], total
