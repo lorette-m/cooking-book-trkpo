@@ -9,6 +9,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    select,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -97,3 +98,12 @@ class RecipeDietTag(Base):
         ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True
     )
     diet_tag_id: Mapped[int] = mapped_column(primary_key=True)
+
+
+def recipes_with_diet_tags(diet_tags: tuple[int, ...] | list[int]):
+    return (
+        select(RecipeDietTag.recipe_id)
+        .where(RecipeDietTag.diet_tag_id.in_(diet_tags))
+        .group_by(RecipeDietTag.recipe_id)
+        .having(func.count() == len(diet_tags))
+    )
