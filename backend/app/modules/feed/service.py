@@ -14,9 +14,11 @@ class FeedService:
     def __init__(self, session: AsyncSession):
         self.repo = FeedRepository(session)
 
-    async def load(self, cursor: str | None) -> FeedPage:
+    async def load(self, cursor: str | None, diet_tags: tuple[int, ...] = ()) -> FeedPage:
         if cursor is None:
-            items, next_position = await self.repo.list_block(token_hex(FEED_SEED_BYTES), None)
+            items, next_position = await self.repo.list_block(
+                token_hex(FEED_SEED_BYTES), None, diet_tags
+            )
             return FeedPage(
                 items=items,
                 next_cursor=encode_cursor(next_position) if next_position is not None else None,
@@ -24,7 +26,8 @@ class FeedService:
 
         after = decode_cursor(cursor)
         version = await get_catalog_version()
-        key = f"cat:v{version}:feed:{sha256(cursor.encode()).hexdigest()}"
+        selection = ",".join(map(str, diet_tags))
+        key = f"cat:v{version}:feed:{selection}:{sha256(cursor.encode()).hexdigest()}"
         if version:
             cached = await cache_get(key)
             if cached is not None:
@@ -33,7 +36,7 @@ class FeedService:
                 if len(items) == len(block.ids):
                     return FeedPage(items=items, next_cursor=block.next_cursor)
 
-        items, next_position = await self.repo.list_block(after.seed, after)
+        items, next_position = await self.repo.list_block(after.seed, after, diet_tags)
         next_cursor = encode_cursor(next_position) if next_position is not None else None
         if version:
             block = FeedBlock(ids=[item.id for item in items], next_cursor=next_cursor)

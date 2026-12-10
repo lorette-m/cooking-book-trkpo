@@ -2,7 +2,7 @@ from sqlalchemy import Text, cast, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import FEED_BLOCK_SIZE
-from app.models.recipe import Recipe
+from app.models.recipe import Recipe, recipes_with_diet_tags
 from app.modules.feed.cursor import FeedCursor
 from app.schemas.recipe_card import RecipeCard
 
@@ -14,7 +14,7 @@ class FeedRepository:
         self.session = session
 
     async def list_block(
-        self, seed: str, after: FeedCursor | None
+        self, seed: str, after: FeedCursor | None, diet_tags: tuple[int, ...] = ()
     ) -> tuple[list[RecipeCard], FeedCursor | None]:
         recipe_hash = func.md5(cast(Recipe.id, Text) + seed)
         statement = (
@@ -22,6 +22,8 @@ class FeedRepository:
             .order_by(recipe_hash, Recipe.id)
             .limit(FEED_BLOCK_SIZE + 1)
         )
+        if diet_tags:
+            statement = statement.where(Recipe.id.in_(recipes_with_diet_tags(diet_tags)))
         if after is not None:
             statement = statement.where(
                 tuple_(recipe_hash, Recipe.id) > tuple_(after.last_hash, after.last_id)
