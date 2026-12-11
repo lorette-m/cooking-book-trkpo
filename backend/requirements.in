@@ -7,3 +7,5 @@ PyJWT
 argon2-cffi
 alembic
 redis
+boto3
+Pillow
