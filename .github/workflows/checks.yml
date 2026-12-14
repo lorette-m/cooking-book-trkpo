@@ -43,4 +43,19 @@ jobs:
       - run: python -m ruff check .
       - run: python -m alembic upgrade head
       - run: python -m app.cli seed-ingredients
-      - run: python -m unittest discover -s tests -p test_ingredients.py -v
+      - run: python -m unittest discover -s tests -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build

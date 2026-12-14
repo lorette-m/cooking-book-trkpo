@@ -1,6 +1,6 @@
 # Cooking Book
 
-Сервер каталога рецептов на FastAPI и PostgreSQL.
+Каталог рецептов с интерфейсом на React, API на FastAPI и базой PostgreSQL.
 
 ## GitHub Flow
 
@@ -28,7 +28,21 @@ test -f backend/.env || cp backend/.env.example backend/.env
 docker compose up -d --build api
 ```
 
-Для dev-режима выполните `docker compose -f compose.yaml -f compose.dev.yaml up -d --build api`. В обоих режимах сервис `migrate` применяет миграции Alembic и загружает справочник ингредиентов. После его успешного завершения запускается API. Документация доступна по адресу <http://localhost:8000/docs>.
+Для dev-режима выполните `docker compose -f compose.yaml -f compose.dev.yaml up -d --build api`. В обоих режимах сервис `migrate` применяет миграции Alembic, загружает справочник ингредиентов и настраивает хранилище MinIO. После его успешного завершения запускается API. Документация доступна по адресу <http://localhost:8000/docs>.
+
+## Запуск клиента
+
+В отдельном терминале из корня репозитория запустите клиент с Node.js 22:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Откройте <http://localhost:5173>. Vite передаёт запросы `/api/v1` в FastAPI, а просмотры изображений по `/storage` — в MinIO. Для загрузки файла браузер использует подписанный адрес MinIO на порту 9000. Первый запуск Compose может занять несколько минут из-за сборки MinIO.
+
+Чтобы проверить интеграцию, зарегистрируйтесь, загрузите фотографию в редакторе и проверьте, что загруженное изображение открывается по пути `/storage/…` на том же адресе, что и клиент. Если ранее включали режим макета, удалите ключ `use_mock` из localStorage и запустите Vite без `VITE_USE_MOCK=true`.
 
 ## Восстановление стартового снимка
 
