@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { recipesApi } from '@/api/endpoints';
@@ -31,16 +31,14 @@ function Select({ label, value, onChange, children, error }: { label: string; va
 
 function Form({ initial, editId }: { initial?: Recipe; editId?: number }) {
   const nav = useNavigate(); const qc = useQueryClient();
-  const cuisines = useDictionary('cuisines'), times = useDictionary('cook-time-ranges'), diets = useDictionary('diet-tags'), cats = useDictionary('dish-categories'), ings = useDictionary('ingredients');
+  const cuisines = useDictionary('cuisines'), times = useDictionary('cook-time-ranges'), diets = useDictionary('diet-tags'), cats = useDictionary('dish-categories');
   const [title, setTitle] = useState(initial?.title ?? ''); const [photo, setPhoto] = useState(initial?.photo_key ?? null);
   const [cat, setCat] = useState(String(initial?.dish_categories[0] ?? '')); const [cuisine, setCuisine] = useState(String(initial?.cuisine_id ?? ''));
   const [time, setTime] = useState(String(initial?.cook_time_range_id ?? '')); const [servings, setServings] = useState(String(initial?.servings ?? ''));
   const [dtags, setDtags] = useState<number[]>(initial?.diet_tags ?? []); const [ingr, setIngr] = useState<number[]>(initial?.ingredients ?? []);
-  const [term, setTerm] = useState('');
   const [steps, setSteps] = useState<Step[]>(initial?.recipe_steps.map((s) => ({ uid: uid++, description: s.description, photo_key: s.photo_key })) ?? [{ uid: uid++, description: '', photo_key: null }]);
   const [errs, setErrs] = useState<Record<string, string>>({}); const [formErr, setFormErr] = useState<string | null>(null);
 
-  const sugg = useMemo(() => term.trim() ? ings.items.filter((i) => i.name.toLowerCase().includes(term.trim().toLowerCase()) && !ingr.includes(i.id)).slice(0, 6) : [], [term, ings.items, ingr]);
   const save = useMutation({
     mutationFn: (b: RecipeInput) => (editId ? recipesApi.update(editId, b) : recipesApi.create(b)),
     onSuccess: (r) => { qc.invalidateQueries(); nav(`/recipes/${r.id}`, { replace: true }); },
