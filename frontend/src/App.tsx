@@ -23,8 +23,8 @@ function Protected({ children }: { children: ReactElement }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+      <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       <Route element={<AppLayout />}>
       <Route index element={<SearchPage />} />
       <Route path="search" element={<SearchPage />} />

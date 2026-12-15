@@ -4,12 +4,17 @@ import { useAuth } from '@/auth/AuthContext';
 import { ApiError } from '@/api/client';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
-import { Banner } from '@/ui/Banner';
+import { ErrorToast } from '@/ui/ErrorToast';
 import { Icon } from '@/ui/Icon';
 import '@/ui/ui.css';
 import './AuthPage.css';
 
 const LOGIN_RE = /^[a-z0-9_]{3,32}$/;
+const LOGIN_MIN = 3;
+const LOGIN_MAX = 32;
+const PASS_MIN = 8;
+const PASS_MAX = 64;
+const INVALID_PASSWORD_CHAR = /[^!-~]/;
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
@@ -37,11 +42,17 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     e.preventDefault();
     const next: typeof fe = {};
     const lc = l.trim().toLowerCase();
-    if (isReg && !LOGIN_RE.test(lc)) next.login = 'Логин: 3–32 символа, латиница, цифры и «_».';
+
     if (!lc) next.login = 'Введите логин.';
+    else if (lc.length < LOGIN_MIN || lc.length > LOGIN_MAX) next.login = 'Логин: от 3 до 32 символов.';
+    else if (isReg && !LOGIN_RE.test(lc)) next.login = 'Логин: 3–32 символа, латиница, цифры и «_».';
+
     if (!p) next.password = 'Введите пароль.';
-    else if (isReg && (p.length < 8 || p.length > 64)) next.password = 'Пароль: от 8 до 64 символов.';
+    else if (p.length < PASS_MIN || p.length > PASS_MAX) next.password = 'Пароль: от 8 до 64 символов.';
+    else if (isReg && INVALID_PASSWORD_CHAR.test(p)) next.password = 'Используйте латинские буквы, цифры и спецсимволы без пробелов.';
+
     if (isReg && p2 !== p) next.repeat = 'Пароли не совпадают. Введите ещё раз.';
+
     setFe(next); setFormErr(null);
     if (Object.keys(next).length) return;
 
@@ -53,6 +64,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="auth">
+      {formErr && <ErrorToast message={formErr} onClose={() => setFormErr(null)} />}
       <section className="auth__hero">
         <div className="auth__brand"><span className="auth__logo"><Icon name="utensils" size={22} /></span>Рецептник</div>
         <h1 className="auth__title t-display"><em>Твоя кухня,</em><br />твои рецепты.</h1>
@@ -69,15 +81,15 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             <Link role="tab" aria-selected={isReg} className="segmented__item" to="/register" style={{ display: 'grid', placeItems: 'center' }}>Регистрация</Link>
           </div>
 
-          {formErr && <Banner kind="error">{formErr}</Banner>}
-
           <Field label="Логин" value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" autoCapitalize="none"
-            placeholder="anna_cook" error={fe.login} hint={isReg ? '3–32 символа, нижний регистр' : undefined} maxLength={32} />
+            placeholder="anna_cook" error={fe.login} hint={isReg ? '3–32 символа, нижний регистр' : undefined}
+            minLength={LOGIN_MIN} maxLength={LOGIN_MAX} />
           <Field label="Пароль" type="password" value={p} onChange={(e) => setP(e.target.value)}
             autoComplete={isReg ? 'new-password' : 'current-password'} error={fe.password}
-            hint={isReg ? 'От 8 до 64 символов' : undefined} maxLength={64} />
+            hint={isReg ? '8–64 символа. Латиница, цифры и спецсимволы без пробелов.' : undefined}
+            minLength={PASS_MIN} maxLength={PASS_MAX} />
           {isReg && <Field label="Повторите пароль" type="password" value={p2} onChange={(e) => setP2(e.target.value)}
-            autoComplete="new-password" error={fe.repeat} maxLength={64} />}
+            autoComplete="new-password" error={fe.repeat} minLength={PASS_MIN} maxLength={PASS_MAX} />}
 
           <Button type="submit" variant="accent" size="lg" block disabled={busy}>
             {busy ? (isReg ? 'Регистрируем…' : 'Входим…') : isReg ? 'Зарегистрироваться' : 'Войти'}
