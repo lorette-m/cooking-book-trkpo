@@ -4,13 +4,9 @@ export interface DictResponse { items: DictItem[] }
 export interface User { id: number; login: string; diet_tags: number[] }
 export interface Tokens { access_token: string; refresh_token: string }
 
-export interface RecipeCard {
+export interface RecipeCard extends Omit<RecipeInput, 'dish_categories' | 'recipe_steps'> {
   id: number;
   author_id: number;
-  title: string;
-  photo_key: string | null;
-  cook_time_range_id: number;
-  servings: number;
 }
 export interface Page<T> { items: T[]; total: number; page: number; per_page: number }
 export interface FeedPage { items: RecipeCard[]; next_cursor: string | null }
@@ -22,6 +18,7 @@ export interface RecipeInput {
   photo_key: string | null;
   diet_tags: number[];
   dish_categories: number[];
+  meal_type_id: number | null;
   cuisine_id: number | null;
   cook_time_range_id: number;
   servings: number;
@@ -45,6 +42,9 @@ export interface RecipeSearchParams {
 export const FAVORITES_NAME = 'Избранное';
 
 export const LIMITS = {
+  searchMin: 3,
+  searchMax: 150,
+  searchCuisines: 3,
   ingredientsPerRecipe: 30,
   stepsPerRecipe: 50,
   recipesPerAuthor: 1000,

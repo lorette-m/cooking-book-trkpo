@@ -17,7 +17,7 @@ export const usersApi = {
     request<T.Page<T.RecipeCard>>('/users/me/recipes', { query: { page, per_page } }),
 };
 
-export type DictName = 'ingredients' | 'cuisines' | 'diet-tags' | 'dish-categories' | 'cook-time-ranges';
+export type DictName = 'ingredients' | 'meal-types' | 'cuisines' | 'diet-tags' | 'dish-categories' | 'cook-time-ranges';
 export const dictApi = {
   get: (name: DictName) => request<T.DictResponse>(`/dictionaries/${name}`, { auth: false }),
 };
@@ -26,7 +26,8 @@ export const recipesApi = {
   search: (p: T.RecipeSearchParams) =>
     request<T.Page<T.RecipeCard>>('/recipes', { query: p as Record<string, string | number | number[] | undefined> }),
   get: (id: number) => request<T.Recipe>(`/recipes/${id}`),
-  feed: (cursor?: string | null) => request<T.FeedPage>('/feed', { query: { cursor } }),
+  feed: (cursor?: string | null, diet_tags?: number[]) =>
+    request<T.FeedPage>('/feed', { query: { cursor, diet_tags } }),
   create: (b: T.RecipeInput) => request<{ id: number }>('/recipes', { method: 'POST', body: b }),
   update: (id: number, b: T.RecipeInput) => request<{ id: number }>(`/recipes/${id}`, { method: 'PUT', body: b }),
   remove: (id: number) => request<void>(`/recipes/${id}`, { method: 'DELETE' }),

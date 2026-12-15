@@ -5,12 +5,12 @@ import type { RecipeSearchParams } from '@/api/types';
 const nextPage = (l: { page: number; per_page: number; total: number }) =>
   l.page * l.per_page < l.total ? l.page + 1 : undefined;
 
-export const useFeed = (enabled = true) =>
+export const useFeed = (dietTags: number[], enabled = true) =>
   useInfiniteQuery({
     enabled,
-    queryKey: ['feed'],
+    queryKey: ['feed', dietTags],
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => recipesApi.feed(pageParam),
+    queryFn: ({ pageParam }) => recipesApi.feed(pageParam, dietTags),
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
 

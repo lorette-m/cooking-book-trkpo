@@ -5,8 +5,6 @@
 .filters__panel { padding: var(--s5); background: var(--white); border: 1px solid var(--line); border-radius: var(--r-card); }
 .sheetfull { position: fixed; inset: 0; z-index: 90; overflow: auto; background: var(--paper); padding: var(--s4) var(--s5) 100px; }
 .sheetfull__bar { position: sticky; bottom: 0; padding-top: var(--s3); }
-.sugg { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-field); background: var(--white); overflow: hidden; }
-.sugg button { text-align: left; padding: 10px var(--s4); min-height: 44px; font: 500 14px var(--font); } .sugg button:hover { background: var(--paper); }
 .only-desktop { display: none; } .only-mobile { display: block; }
 @media (min-width: 1200px) { .search { grid-template-columns: 300px 1fr; gap: var(--s8); align-items: start; } .only-desktop { display: block; } .only-mobile { display: none; } .grid--3 { grid-template-columns: repeat(3, 1fr); } }
 
@@ -18,3 +16,4 @@
   .btn.only-desktop { display: inline-flex; }
   .mhdr.only-mobile, .filterbtn.only-mobile { display: none; }
 }
+.filters .chip:disabled { opacity: .48; cursor: not-allowed; }
