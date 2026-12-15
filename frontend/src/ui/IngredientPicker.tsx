@@ -25,7 +25,17 @@ export function IngredientPicker({ value, onChange, max, error }: { value: numbe
         <div className="field__box"><input id="ing-input" className="field__input" value={term} autoComplete="off" disabled={full}
           placeholder={full ? `Максимум ${max} ингредиентов` : 'Выберите из списка или начните вводить'}
           onChange={(e) => { setTerm(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (list[0]) add(list[0].id);} if (e.key === 'Escape') {e.preventDefault(); setOpen(false);}} /></div>
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (list[0]) add(list[0].id);
+            }
+
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              setOpen(false);
+            }
+          }}/></div>
         {error && <p className="field__error"><Icon name="alert" size={14} />{error}</p>}
       </div>
       {open && !full && !d.isLoading && (
