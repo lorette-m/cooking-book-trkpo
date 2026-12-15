@@ -21,17 +21,34 @@ interface Props { recipe: Card; action?: ReactNode; showHeart?: boolean }
 
 export function RecipeCard({ recipe, action, showHeart }: Props) {
   const { byId } = useDictionary('cook-time-ranges');
+  const meals = useDictionary('meal-types');
+  const cuisines = useDictionary('cuisines');
+  const ingredients = useDictionary('ingredients');
+  const diets = useDictionary('diet-tags');
+  const meal = recipe.meal_type_id ? meals.byId.get(recipe.meal_type_id) : 'Приём пищи не указан';
+  const cuisine = recipe.cuisine_id ? cuisines.byId.get(recipe.cuisine_id) : 'Кухня не указана';
   const src = photoUrl(recipe.photo_key);
   return (
     <article className="rcard">
       <div className="rcard__ph">
-        <Link to={`/recipes/${recipe.id}`} className="rcard__photo" style={{ background: src ? 'var(--line)' : dishBg(recipe.id) }}>
+        <Link to={`/recipes/${recipe.id}`} aria-label={recipe.title} className="rcard__photo" style={{ background: src ? 'var(--line)' : dishBg(recipe.id) }}>
           {src ? <img src={src} alt={recipe.title} loading="lazy" /> : <span className="rcard__plate" aria-hidden><i /></span>}
         </Link>
         {showHeart && <Heart id={recipe.id} />}
       </div>
-      <Link to={`/recipes/${recipe.id}`}><h3 className="t-title rcard__title">{recipe.title}</h3></Link>
-      <p className="rcard__meta"><Icon name="clock" size={16} />{byId.get(recipe.cook_time_range_id) ?? '—'} · {recipe.servings} порц.</p>
+      <Link to={`/recipes/${recipe.id}`} className="rcard__details">
+        <h3 className="t-title rcard__title">{recipe.title}</h3>
+        <p className="rcard__meta"><Icon name="clock" size={16} />{byId.get(recipe.cook_time_range_id) ?? '—'} · {recipe.servings} порц.</p>
+        <p className="rcard__kind">{meal ?? '…'} · {cuisine ?? '…'}</p>
+        <p className="rcard__ingredients"><strong>Состав</strong> {recipe.ingredients.map(
+          (id) => ingredients.byId.get(id) ?? (ingredients.isLoading ? '…' : `#${id}`),
+        ).join(', ') || 'не указан'}</p>
+        {recipe.diet_tags.length > 0 && (
+          <div className="rcard__tags" aria-label="Особенности питания">
+            {recipe.diet_tags.map((id) => <span className="tag tag--mint" key={id}>{diets.byId.get(id) ?? '…'}</span>)}
+          </div>
+        )}
+      </Link>
       {action && <div className="rcard__action">{action}</div>}
     </article>
   );
