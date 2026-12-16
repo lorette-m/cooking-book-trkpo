@@ -30,7 +30,7 @@
 .drawer { position: fixed; inset: 0; z-index: 120; background: rgba(29,18,48,.55); animation: fade 200ms ease-out; }
 .drawer__panel { width: min(320px, 86vw); height: 100%; overflow: auto; background: var(--white); border-radius: 0 var(--r-modal) var(--r-modal) 0; padding: var(--s8) var(--s6); display: flex; flex-direction: column; gap: var(--s2); animation: slideL 250ms ease-out; }
 .drawer__link { display: flex; align-items: center; gap: var(--s4); min-height: 48px; font: 600 16px/1 var(--font); width: 100%; text-align: left; }
-.drawer__sub { display: flex; flex-direction: column; gap: var(--s2); margin: 0 0 var(--s2) var(--s6); }
-.drawer__pill { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: 0 var(--s4); border-radius: var(--r-pill); background: var(--paper); font: 600 14px/1 var(--font); }
-.drawer__pill i { width: 10px; height: 10px; border-radius: 50%; }
+.drawer__sub { display: flex; flex-direction: column; flex: none; gap: var(--s2); margin: 0 0 var(--s2) var(--s6); }
+.drawer__pill { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: var(--s2) var(--s4); border-radius: var(--r-field); background: var(--paper); font: 600 14px/1.3 var(--font); }
+.drawer__pill i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 @keyframes slideL { from { transform: translateX(-100%); } }

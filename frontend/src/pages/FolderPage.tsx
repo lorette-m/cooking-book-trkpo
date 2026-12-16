@@ -9,7 +9,7 @@ import { Pagination } from '@/ui/Pagination';
 import { ConfirmModal, Overlay } from '@/ui/Modal';
 import { RemoveRecipeDialog } from '@/ui/RemoveRecipeDialog';
 import { Button } from '@/ui/Button';
-import { Field } from '@/ui/Field';
+import { NameField } from '@/ui/Field';
 import { Banner } from '@/ui/Banner';
 import { Icon } from '@/ui/Icon';
 import { folderError, validateFolderName } from './FoldersPage';
@@ -47,10 +47,13 @@ export default function FolderPage() {
     : <div style={{ display: 'grid', gap: 12 }}><Banner kind="error">Такой папки нет. Возможно, вы её удалили.</Banner><Link to="/folders"><Button variant="outline">К папкам</Button></Link></div>;
   const fav = folder.is_default;
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Button variant="outline" className="btn--round" aria-label="Назад" onClick={() => nav('/folders')}><Icon name="back" /></Button>
-        <div style={{ marginRight: 'auto' }}><h1 className="t-h2">{folder.name}</h1><p className="t-caption">{total !== undefined ? `${total} рецептов` : ' '}</p></div>
+        <div style={{ flex: '1 1 12rem', minWidth: 0 }}>
+          <h1 className="t-h2">{folder.name}</h1>
+          <p className="t-caption">{total !== undefined ? `${total} рецептов` : ' '}</p>
+        </div>
         {!fav && <><Button variant="outline" size="md" onClick={() => { setName(folder.name); setRErr(null); setRename(true); }}>Переименовать</Button>
           <Button variant="danger-outline" size="md" onClick={() => setDel(true)}><Icon name="trash" size={16} />Удалить папку</Button></>}
       </div>
@@ -69,7 +72,7 @@ export default function FolderPage() {
         onCancel={() => setRemoval(null)}
         onConfirm={() => { out.mutate(removal); setRemoval(null); }} />}
       {rename && <Overlay onClose={() => setRename(false)}><form className="modal" onSubmit={(e) => { e.preventDefault(); const n = name.trim(); const error = validateFolderName(n); setRErr(error); if (!error) ren.mutate(n); }} noValidate>
-        <h2 className="t-h3">Переименовать папку</h2><Field label="Название папки" value={name} onChange={(e) => setName(e.target.value)} hint={`до ${LIMITS.folderNameLength} символов`} error={rErr} autoFocus />
+        <h2 className="t-h3">Переименовать папку</h2><NameField label="Название папки" value={name} onChange={setName} hint={`до ${LIMITS.folderNameLength} символов`} error={rErr} autoFocus />
         <Button type="submit" variant="ink" size="lg" block disabled={ren.isPending}>Сохранить</Button><Button variant="outline" size="lg" block onClick={() => setRename(false)}>Отмена</Button></form></Overlay>}
       {del && <ConfirmModal danger title={`Удалить папку «${folder.name}»?`} text="Папка будет удалена, а сами рецепты останутся на сайте." confirmLabel="Да, удалить" busy={rm.isPending} onConfirm={() => rm.mutate()} onCancel={() => setDel(false)} />}
     </div>

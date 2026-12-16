@@ -1,4 +1,4 @@
-.rp { display: grid; gap: var(--s5); }
+.rp { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
 .rp__bar { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; } .rp__bar .sp { margin-right: auto; }
 .rp__meta { display: flex; flex-wrap: wrap; gap: var(--s4); color: var(--grey); font: 500 14px/20px var(--font); } .rp__meta span { display: inline-flex; gap: 6px; align-items: center; }
 .rp__tags { display: flex; gap: var(--s2); flex-wrap: wrap; }
@@ -10,5 +10,6 @@
 .rp__step { display: grid; gap: var(--s3); } .rp__step h3 { display: flex; align-items: center; gap: var(--s3); }
 .rp__num { width: 28px; height: 28px; border-radius: 50%; background: var(--orange); color: var(--white); font: 800 14px/1 var(--font); display: grid; place-items: center; flex: none; }
 .rp__stepphoto { aspect-ratio: 3/2; border-radius: var(--r-photo); object-fit: cover; width: 100%; }
-@media (min-width: 1200px) { .rp__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); align-items: start; } }
-.rp__cols { display: grid; gap: var(--s5); }
+.rp__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+.rp__step p { white-space: pre-wrap; }
+@media (min-width: 1200px) { .rp__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); align-items: start; } }

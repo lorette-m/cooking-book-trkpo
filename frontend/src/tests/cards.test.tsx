@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dictApi, foldersApi } from '@/api/endpoints';
 import FolderPage from '@/pages/FolderPage';
 import { FavButton } from '@/ui/FavButton';
+import { NameField } from '@/ui/Field';
 import { FolderSheet } from '@/ui/FolderSheet';
 import { RecipeCard } from '@/ui/RecipeCard';
 
@@ -17,11 +18,13 @@ const recipe = {
 };
 const folder = { id: 3, name: 'Избранное', user_id: 1, is_default: true };
 
-function show(content: ReactNode) {
+function show(content: ReactNode, folders = [folder]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  client.setQueryData(['folders'], { items: [folder] });
+  client.setQueryData(['folders'], { items: folders });
   client.setQueryData(['fav-ids', folder.id], [recipe.id]);
-  client.setQueryData(['folder-ids', folder.id], [recipe.id]);
+  for (const item of folders) {
+    client.setQueryData(['folder-ids', item.id], item.is_default ? [recipe.id] : []);
+  }
   render(
     <MemoryRouter initialEntries={['/folders/3']} future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
       <QueryClientProvider client={client}>{content}</QueryClientProvider>
@@ -75,6 +78,46 @@ it.each([
   await waitFor(() => expect(foldersApi.removeRecipe).toHaveBeenCalledWith(3, 12));
   expect(foldersApi.removeRecipe).toHaveBeenCalledTimes(1);
   expect(foldersApi.addRecipe).not.toHaveBeenCalled();
+});
+
+it('wraps names visually but submits one line on Enter', () => {
+  const onChange = vi.fn();
+  const onSubmit = vi.fn((event) => event.preventDefault());
+  render(
+    <form onSubmit={onSubmit}>
+      <NameField label="Название папки" value={'Я'.repeat(150)} onChange={onChange} />
+    </form>,
+  );
+  const field = screen.getByRole('textbox', { name: 'Название папки' });
+  expect(field.tagName).toBe('TEXTAREA');
+  fireEvent.change(field, { target: { value: 'К чаю\nи кофе' } });
+  expect(onChange).toHaveBeenCalledWith('К чаю и кофе');
+  fireEvent.keyDown(field, { key: 'Enter' });
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+
+it('keeps all folders selectable and the done action outside the scrolling list', async () => {
+  const name = '1234567890'.repeat(15);
+  const others = Array.from({ length: 50 }, (_, i) => ({
+    ...folder, is_default: false, id: 4 + i, name: i === 49 ? name : `Папка ${i + 1}`,
+  }));
+  show(<FolderSheet recipeId={12} onClose={() => {}} />, [folder, ...others]);
+  const list = screen.getByRole('group', { name: 'Список папок' });
+  expect(list.querySelectorAll('[role="checkbox"]')).toHaveLength(51);
+  expect(list.contains(screen.getByText('Готово'))).toBe(false);
+  fireEvent.click(screen.getByRole('checkbox', { name }));
+  await waitFor(() => expect(foldersApi.addRecipe).toHaveBeenCalledWith(53, 12));
+  expect(screen.getByRole('checkbox', { name: 'Избранное' }).getAttribute('aria-checked')).toBe('true');
+});
+
+it('restores the folder list position when cancelling removal', () => {
+  show(<FolderSheet recipeId={12} onClose={() => {}} />);
+  const list = () => screen.getByRole('group', { name: 'Список папок' });
+  list().scrollTop = 420;
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Избранное' }));
+  fireEvent.click(screen.getByText('Отмена'));
+  expect(list().scrollTop).toBe(420);
+  expect(foldersApi.removeRecipe).not.toHaveBeenCalled();
 });
 
 it('adds favorites immediately without a removal prompt', async () => {
