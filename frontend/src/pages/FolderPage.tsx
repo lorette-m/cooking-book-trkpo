@@ -7,6 +7,7 @@ import { useFolders } from '@/hooks/useFolderTotals';
 import { RecipeCard, RecipeCardSkeleton } from '@/ui/RecipeCard';
 import { Pagination } from '@/ui/Pagination';
 import { ConfirmModal, Overlay } from '@/ui/Modal';
+import { RemoveRecipeDialog } from '@/ui/RemoveRecipeDialog';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
 import { Banner } from '@/ui/Banner';
@@ -15,6 +16,8 @@ import { folderError, validateFolderName } from './FoldersPage';
 import '@/ui/ui.css';
 
 const PER = 6;
+type Removal = { folderId: number; recipeId: number };
+
 export default function FolderPage() {
   const param = useParams().id!; const nav = useNavigate(); const qc = useQueryClient(); const f = useFolders();
   const folder = param === 'favorites' ? f.folders.find((x) => x.is_default) : f.folders.find((x) => x.id === Number(param));
@@ -23,8 +26,20 @@ export default function FolderPage() {
   const refresh = () => qc.invalidateQueries();
   const ren = useMutation({ mutationFn: (n: string) => foldersApi.rename(folder!.id, n), onSuccess: () => { setRename(false); refresh(); }, onError: (e) => setRErr(folderError(e)) });
   const rm = useMutation({ mutationFn: () => foldersApi.remove(folder!.id), onSuccess: () => { refresh(); nav('/folders', { replace: true }); } });
-  const out = useMutation({ mutationFn: (rid: number) => foldersApi.removeRecipe(folder!.id, rid), onSuccess: refresh });
-  useEffect(() => { if (q.data && q.data.items.length === 0 && page > 1) setPage(page - 1); }, [q.data, page]);
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const out = useMutation({
+    mutationFn: ({ folderId, recipeId }: Removal) => foldersApi.removeRecipe(folderId, recipeId),
+    onSuccess: () => Promise.all(['folder-recipes', 'folder-ids', 'fav-ids'].map(
+      (key) => qc.invalidateQueries({ queryKey: [key] }),
+    )),
+  });
+  // Скрываем карточку сразу после подтверждения. При отказе сервера она вернётся.
+  const hidden = out.isPending && out.variables.folderId === folder?.id ? out.variables.recipeId : null;
+  const items = q.data?.items.filter((recipe) => recipe.id !== hidden);
+  const total = q.data && (items?.length === q.data.items.length ? q.data.total : q.data.total - 1);
+  useEffect(() => {
+    if (!q.isPlaceholderData && q.data?.items.length === 0 && page > 1) setPage(page - 1);
+  }, [q.data, q.isPlaceholderData, page]);
 
   if (f.isLoading) return <div className="skeleton" style={{ height: 300 }} />;
   if (!folder) return param === 'favorites'
@@ -35,7 +50,7 @@ export default function FolderPage() {
     <div style={{ display: 'grid', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Button variant="outline" className="btn--round" aria-label="Назад" onClick={() => nav('/folders')}><Icon name="back" /></Button>
-        <div style={{ marginRight: 'auto' }}><h1 className="t-h2">{folder.name}</h1><p className="t-caption">{q.data ? `${q.data.total} рецептов` : ' '}</p></div>
+        <div style={{ marginRight: 'auto' }}><h1 className="t-h2">{folder.name}</h1><p className="t-caption">{total !== undefined ? `${total} рецептов` : ' '}</p></div>
         {!fav && <><Button variant="outline" size="md" onClick={() => { setName(folder.name); setRErr(null); setRename(true); }}>Переименовать</Button>
           <Button variant="danger-outline" size="md" onClick={() => setDel(true)}><Icon name="trash" size={16} />Удалить папку</Button></>}
       </div>
@@ -43,10 +58,16 @@ export default function FolderPage() {
       {out.isError && <Banner kind="error">Не удалось убрать рецепт. Повторите.</Banner>}
       <div className="grid grid--cards grid--3">
         {q.isLoading && Array.from({ length: 3 }, (_, i) => <RecipeCardSkeleton key={i} />)}
-        {q.data?.items.map((r) => <RecipeCard key={r.id} recipe={r} action={<Button variant="outline" size="md" block disabled={out.isPending} onClick={() => out.mutate(r.id)}>Убрать из папки</Button>} />)}
+        {items?.map((r) => <RecipeCard key={r.id} recipe={r} action={
+          <Button variant="outline" size="md" block disabled={out.isPending || q.isPlaceholderData}
+            onClick={() => setRemoval({ folderId: folder.id, recipeId: r.id })}>Убрать из папки</Button>
+        } />)}
       </div>
-      {q.data?.total === 0 && <Banner kind="info">В этой папке пока нет рецептов. Добавьте их на странице рецепта.</Banner>}
-      {q.data && <Pagination page={page} total={q.data.total} perPage={PER} onChange={setPage} />}
+      {total === 0 && <Banner kind="info">В этой папке пока нет рецептов. Добавьте их на странице рецепта.</Banner>}
+      {total !== undefined && <Pagination page={page} total={total} perPage={PER} onChange={setPage} />}
+      {removal?.folderId === folder.id && <RemoveRecipeDialog folderName={folder.name}
+        onCancel={() => setRemoval(null)}
+        onConfirm={() => { out.mutate(removal); setRemoval(null); }} />}
       {rename && <Overlay onClose={() => setRename(false)}><form className="modal" onSubmit={(e) => { e.preventDefault(); const n = name.trim(); const error = validateFolderName(n); setRErr(error); if (!error) ren.mutate(n); }} noValidate>
         <h2 className="t-h3">Переименовать папку</h2><Field label="Название папки" value={name} onChange={(e) => setName(e.target.value)} hint={`до ${LIMITS.folderNameLength} символов`} error={rErr} autoFocus />
         <Button type="submit" variant="ink" size="lg" block disabled={ren.isPending}>Сохранить</Button><Button variant="outline" size="lg" block onClick={() => setRename(false)}>Отмена</Button></form></Overlay>}
