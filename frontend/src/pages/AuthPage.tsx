@@ -16,10 +16,14 @@ const PASS_MIN = 8;
 const PASS_MAX = 64;
 const INVALID_PASSWORD_CHAR = /[^!-~]/;
 
+function invalidCredentials(e: unknown) {
+  return e instanceof ApiError && (e.code === 'INVALID_CREDENTIALS' || e.status === 401);
+}
+
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.code === 'LOGIN_EXISTS') return 'Такой логин уже существует. Введите другой.';
-    if (e.code === 'INVALID_CREDENTIALS' || e.status === 401) return 'Неверный логин или пароль. Введите данные заново.';
+    if (invalidCredentials(e)) return 'Неверный логин или пароль. Введите данные заново.';
     if (e.status === 429) return 'Слишком много попыток. Подождите минуту и повторите.';
   }
   return 'Не удалось выполнить запрос. Проверьте соединение и повторите.';
@@ -34,6 +38,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [l, setL] = useState(''); const [p, setP] = useState(''); const [p2, setP2] = useState('');
   const [fe, setFe] = useState<{ login?: string; password?: string; repeat?: string }>({});
   const [formErr, setFormErr] = useState<string | null>(null);
+  const [rejected, setRejected] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to={from} replace />;
@@ -53,12 +58,17 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
     if (isReg && p2 !== p) next.repeat = 'Пароли не совпадают. Введите ещё раз.';
 
-    setFe(next); setFormErr(null);
+    setRejected(false);
+    setFe(next);
+    setFormErr(next.password ?? next.repeat ?? null);
     if (Object.keys(next).length) return;
 
     setBusy(true);
     try { await (isReg ? register(lc, p) : login(lc, p)); nav(from, { replace: true }); }
-    catch (err) { setFormErr(errorText(err)); }
+    catch (err) {
+      setRejected(!isReg && invalidCredentials(err));
+      setFormErr(errorText(err));
+    }
     finally { setBusy(false); }
   }
 
@@ -74,21 +84,29 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       </section>
 
       <section className="auth__panel">
-        <form className="auth__form" onSubmit={submit} noValidate>
+        <form className="auth__form" onSubmit={submit} noValidate
+          onChange={() => { setFormErr(null); setRejected(false); }}>
           <h2 className="t-h2 auth__desktop-title">{isReg ? 'Создайте аккаунт' : 'С возвращением'}</h2>
           <div className="segmented" role="tablist">
             <Link role="tab" aria-selected={!isReg} className="segmented__item" to="/login" style={{ display: 'grid', placeItems: 'center' }}>Вход</Link>
             <Link role="tab" aria-selected={isReg} className="segmented__item" to="/register" style={{ display: 'grid', placeItems: 'center' }}>Регистрация</Link>
           </div>
 
-          <Field label="Логин" value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" autoCapitalize="none"
+          <Field label="Логин" value={l} onChange={(e) => { setL(e.target.value); setFe({ ...fe, login: undefined }); }} autoComplete="username" autoCapitalize="none"
             placeholder="anna_cook" error={fe.login} hint={isReg ? '3–32 символа, нижний регистр' : undefined}
             minLength={LOGIN_MIN} maxLength={LOGIN_MAX} />
-          <Field label="Пароль" type="password" value={p} onChange={(e) => setP(e.target.value)}
-            autoComplete={isReg ? 'new-password' : 'current-password'} error={fe.password}
+          <Field label="Пароль" type="password" value={p} onChange={(e) => {
+            setP(e.target.value);
+            setFe({ login: fe.login });
+          }}
+            autoComplete={isReg ? 'new-password' : 'current-password'}
+            error={rejected ? 'Проверьте логин и пароль.' : fe.password}
             hint={isReg ? '8–64 символа. Латиница, цифры и спецсимволы без пробелов.' : undefined}
             minLength={PASS_MIN} maxLength={PASS_MAX} />
-          {isReg && <Field label="Повторите пароль" type="password" value={p2} onChange={(e) => setP2(e.target.value)}
+          {isReg && <Field label="Повторите пароль" type="password" value={p2} onChange={(e) => {
+            setP2(e.target.value);
+            setFe({ ...fe, repeat: undefined });
+          }}
             autoComplete="new-password" error={fe.repeat} minLength={PASS_MIN} maxLength={PASS_MAX} />}
 
           <Button type="submit" variant="accent" size="lg" block disabled={busy}>

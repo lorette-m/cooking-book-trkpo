@@ -1,7 +1,7 @@
 from sqlalchemy import CheckConstraint, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.constants import DICTIONARY_NAME_MAX_LEN
+from app.core.constants import CUISINE_NAME_MAX_LEN, DICTIONARY_NAME_MAX_LEN
 from app.models.base import Base
 from app.models.ingredient import Ingredient as Ingredient
 
@@ -14,7 +14,7 @@ class Cuisine(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(DICTIONARY_NAME_MAX_LEN))
+    name: Mapped[str] = mapped_column(String(CUISINE_NAME_MAX_LEN))
 
 
 class DietTag(Base):

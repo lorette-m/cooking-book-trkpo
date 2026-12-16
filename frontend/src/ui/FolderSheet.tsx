@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { foldersApi } from '@/api/endpoints';
 import { ApiError } from '@/api/errors';
-import { LIMITS } from '@/api/types';
+import { LIMITS, type Folder } from '@/api/types';
+import { RemoveRecipeDialog } from './RemoveRecipeDialog';
 import { BottomSheet } from './Modal';
 import { Button } from './Button';
 import { Banner } from './Banner';
@@ -14,28 +16,44 @@ async function allIds(fid: number) {
 
 export function FolderSheet({ recipeId, onClose }: { recipeId: number; onClose: () => void }) {
   const qc = useQueryClient();
+  const [removal, setRemoval] = useState<Folder | null>(null);
   const folders = useQuery({ queryKey: ['folders'], queryFn: foldersApi.list });
   const list = folders.data?.items ?? [];
   const members = useQueries({ queries: list.map((f) => ({ queryKey: ['folder-ids', f.id], queryFn: () => allIds(f.id) })) });
   const flip = useMutation({
-    mutationFn: ({ fid, has }: { fid: number; has: boolean }) => (has ? foldersApi.removeRecipe(fid, recipeId) : foldersApi.addRecipe(fid, recipeId)),
-    onSettled: () => { ['folder-ids', 'fav-ids', 'folders', 'folder-recipes'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
+    mutationFn: ({ fid, remove }: { fid: number; remove: boolean }) => remove
+      ? foldersApi.removeRecipe(fid, recipeId)
+      : foldersApi.addRecipe(fid, recipeId),
+    onSuccess: () => Promise.all(['folder-ids', 'fav-ids', 'folder-recipes'].map(
+      (key) => qc.invalidateQueries({ queryKey: [key] }),
+    )),
   });
   let errorMessage = 'Не удалось изменить папку.';
   if (flip.error instanceof ApiError) {
     if (flip.error.code === 'FOLDER_RECIPES_LIMIT_EXCEEDED') errorMessage = `В папке уже ${LIMITS.recipesPerFolder} рецептов.`;
     if (flip.error.code === 'FAVORITES_LIMIT_EXCEEDED') errorMessage = `В избранном уже ${LIMITS.favorites} рецептов.`;
   }
+  if (removal) return (
+    <RemoveRecipeDialog folderName={removal.name} onCancel={() => setRemoval(null)}
+      onConfirm={() => { flip.mutate({ fid: removal.id, remove: true }); setRemoval(null); }} />
+  );
   return (
     <BottomSheet onClose={onClose}>
       <h2 className="t-h3" style={{ padding: '0 8px 4px' }}>Добавить в папки</h2>
       {flip.isError && <Banner kind="error">{errorMessage}</Banner>}
-      {list.map((f, i) => { const has = members[i]?.data?.includes(recipeId) ?? false; return (
-        <button key={f.id} role="checkbox" aria-checked={has} onClick={() => flip.mutate({ fid: f.id, has })}
-          style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '0 8px', textAlign: 'left', font: '600 15px var(--font)' }}>
-          <span style={{ width: 24, height: 24, borderRadius: 8, display: 'grid', placeItems: 'center', border: '2px solid var(--ink)', background: has ? 'var(--ink)' : 'var(--white)', color: 'var(--white)' }}>{has && <Icon name="check" size={16} />}</span>
-          {f.name}
-        </button>); })}
+      {list.map((f, i) => {
+        const has = flip.isPending && flip.variables.fid === f.id
+          ? !flip.variables.remove
+          : members[i]?.data?.includes(recipeId) ?? false;
+        return (
+          <button key={f.id} role="checkbox" aria-checked={has} disabled={flip.isPending || !members[i]?.data}
+            onClick={() => has ? setRemoval(f) : flip.mutate({ fid: f.id, remove: false })}
+            style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '0 8px', textAlign: 'left', font: '600 15px var(--font)' }}>
+            <span style={{ width: 24, height: 24, borderRadius: 8, display: 'grid', placeItems: 'center', border: '2px solid var(--ink)', background: has ? 'var(--ink)' : 'var(--white)', color: 'var(--white)' }}>{has && <Icon name="check" size={16} />}</span>
+            {f.name}
+          </button>
+        );
+      })}
       {!folders.isLoading && list.length === 0 && <Banner kind="info">Папок пока нет. Создайте первую на экране «Папки».</Banner>}
       <Button variant="ink" size="lg" block onClick={onClose} style={{ marginTop: 8 }}>Готово</Button>
     </BottomSheet>

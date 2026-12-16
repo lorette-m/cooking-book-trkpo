@@ -23,3 +23,7 @@
   .auth__panel { flex: 1 1 48%; align-items: center; border-radius: 0; padding: var(--s12); }
   .auth__desktop-title { display: block; }
 }
+.auth__form .field--error .field__box {
+  background-color: var(--error-bg);
+  border-color: var(--error);
+}
