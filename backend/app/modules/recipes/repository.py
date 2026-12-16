@@ -37,9 +37,11 @@ class RecipeRepository:
 
     @staticmethod
     def _columns(data: RecipeInput) -> dict:
-        return data.model_dump(
-            include={"title", "photo_key", "servings", "cook_time_range_id", "cuisine_id"}
-        )
+        fields = {"title", "photo_key", "servings", "cook_time_range_id", "cuisine_id"}
+        # Старый клиент не присылает это поле. Явный null снимает выбор.
+        if "meal_type_id" in data.model_fields_set:
+            fields.add("meal_type_id")
+        return data.model_dump(include=fields)
 
     def add_contents(self, recipe_id: int, data: RecipeInput) -> None:
         self.session.add_all(

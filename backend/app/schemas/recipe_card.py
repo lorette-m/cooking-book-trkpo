@@ -8,3 +8,4 @@ class RecipeCard(BaseModel):
     photo_key: str | None
     cook_time_range_id: int
     servings: int
+    meal_type_id: int | None

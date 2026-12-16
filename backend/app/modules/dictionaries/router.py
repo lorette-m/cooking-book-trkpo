@@ -5,7 +5,14 @@ from fastapi import APIRouter, Header, Response
 
 from app.core.constants import DICTIONARY_CACHE_TTL_SECONDS
 from app.core.deps import SessionDep
-from app.models.dictionary import CookTimeRange, Cuisine, DictionaryModel, DietTag, DishCategory
+from app.models.dictionary import (
+    CookTimeRange,
+    Cuisine,
+    DictionaryModel,
+    DietTag,
+    DishCategory,
+    MealType,
+)
 from app.modules.dictionaries.schemas import DictionaryResponse
 from app.modules.dictionaries.service import DictionariesService
 
@@ -55,6 +62,13 @@ async def get_dish_categories(
     session: SessionDep, response: Response, if_none_match: IfNoneMatch = None
 ) -> DictionaryResponse | Response:
     return await _small_dictionary(DishCategory, session, if_none_match, response)
+
+
+@router.get("/meal-types", response_model=DictionaryResponse, responses={304: {}})
+async def get_meal_types(
+    session: SessionDep, response: Response, if_none_match: IfNoneMatch = None
+) -> DictionaryResponse | Response:
+    return await _small_dictionary(MealType, session, if_none_match, response)
 
 
 @router.get("/cook-time-ranges", response_model=DictionaryResponse, responses={304: {}})

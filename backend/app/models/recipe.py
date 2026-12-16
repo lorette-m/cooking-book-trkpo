@@ -48,6 +48,9 @@ class Recipe(Base):
     servings: Mapped[int]
     cook_time_range_id: Mapped[int]
     cuisine_id: Mapped[int | None]
+    meal_type_id: Mapped[int | None] = mapped_column(
+        ForeignKey("meal_types.id", name="fk_recipes_meal_type_id")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

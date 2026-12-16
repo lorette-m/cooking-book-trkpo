@@ -39,6 +39,17 @@ class DishCategory(Base):
     name: Mapped[str] = mapped_column(String(DICTIONARY_NAME_MAX_LEN))
 
 
+class MealType(Base):
+    __tablename__ = "meal_types"
+    __table_args__ = (
+        CheckConstraint("name = btrim(name) AND name <> ''", name="ck_meal_types_name"),
+        UniqueConstraint("name", name="uq_meal_types_name"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    name: Mapped[str] = mapped_column(String(DICTIONARY_NAME_MAX_LEN))
+
+
 class CookTimeRange(Base):
     __tablename__ = "cook_time_ranges"
     __table_args__ = (
@@ -50,4 +61,4 @@ class CookTimeRange(Base):
     name: Mapped[str]
 
 
-type DictionaryModel = type[Ingredient | Cuisine | DietTag | DishCategory | CookTimeRange]
+type DictionaryModel = type[Ingredient | Cuisine | DietTag | DishCategory | MealType | CookTimeRange]

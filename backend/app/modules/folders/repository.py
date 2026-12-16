@@ -88,6 +88,7 @@ class FoldersRepository:
                 Recipe.photo_key,
                 Recipe.cook_time_range_id,
                 Recipe.servings,
+                Recipe.meal_type_id,
             )
             .join(FolderRecipe, FolderRecipe.recipe_id == Recipe.id)
             .where(FolderRecipe.folder_id == folder_id)
