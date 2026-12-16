@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Folder, FolderRecipe, Recipe, User
+from app.modules.catalog.recipe_cards import CARD_COLUMNS
 
 
 class FoldersRepository:
@@ -81,15 +82,7 @@ class FoldersRepository:
 
     async def list_recipes(self, folder_id: int, limit: int, offset: int) -> list[dict]:
         result = await self.session.execute(
-            select(
-                Recipe.id,
-                Recipe.author_id,
-                Recipe.title,
-                Recipe.photo_key,
-                Recipe.cook_time_range_id,
-                Recipe.servings,
-                Recipe.meal_type_id,
-            )
+            select(*CARD_COLUMNS)
             .join(FolderRecipe, FolderRecipe.recipe_id == Recipe.id)
             .where(FolderRecipe.folder_id == folder_id)
             .order_by(FolderRecipe.added_at.desc(), Recipe.id.desc())

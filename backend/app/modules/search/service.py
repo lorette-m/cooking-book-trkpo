@@ -15,7 +15,8 @@ class SearchService:
 
     async def search(self, params: SearchParams) -> SearchPage:
         version = await get_catalog_version()
-        key = f"cat:v{version}:search:cards-v2:{sha256(params.model_dump_json().encode()).hexdigest()}"
+        digest = sha256(params.model_dump_json().encode()).hexdigest()
+        key = f"cat:v{version}:search:cards-v2:{digest}"
         if version:
             cached = await cache_get(key)
             if cached is not None:

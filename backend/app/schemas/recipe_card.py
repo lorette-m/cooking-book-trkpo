@@ -9,3 +9,7 @@ class RecipeCard(BaseModel):
     cook_time_range_id: int
     servings: int
     meal_type_id: int | None
+    cuisine_id: int | None
+    ingredients: list[int]
+    dish_categories: list[int]
+    diet_tags: list[int]

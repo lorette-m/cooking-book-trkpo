@@ -4,6 +4,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.recipe import Recipe, RecipeCategory, RecipeDietTag, RecipeIngredient, RecipeStep
+from app.modules.catalog.recipe_cards import CARD_COLUMNS
 from app.modules.recipes.schemas import RecipeInput
 from app.schemas.recipe_card import RecipeCard
 
@@ -61,7 +62,7 @@ class RecipeRepository:
         if offset >= total:
             return [], total
         cards = (
-            recipes.with_only_columns(*(getattr(Recipe, name) for name in RecipeCard.model_fields))
+            recipes.with_only_columns(*CARD_COLUMNS)
             .order_by(Recipe.id.desc())
             .offset(offset)
             .limit(per_page)
