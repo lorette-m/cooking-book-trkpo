@@ -19,6 +19,12 @@
 
 [Правила проекта](CODING_GUIDELINES.md)
 
+## Тестовые данные
+
+Для проверки 50-й и 51-й папки загрузите набор `limits` в отдельную базу PostgreSQL.
+
+- [Инструкция по загрузке тестовых данных](https://docs.google.com/document/d/19J3gNOFTMTrg6uBbB_NufGeNyu_Ys3dr5HpmvuqhVHg/edit)
+
 ## Запуск API и PostgreSQL
 
 Из корня репозитория в Bash (WSL или macOS) выполните:
