@@ -20,7 +20,7 @@ jobs:
       JWT_SECRET: test-secret-only-for-ci-validation
     services:
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_DB: recipes
           POSTGRES_USER: recipes
