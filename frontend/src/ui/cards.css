@@ -37,5 +37,23 @@
   overflow: hidden; overflow-wrap: anywhere;
 }
 .rcard__ingredients strong { color: var(--ink); margin-right: 3px; }
-.rcard__tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.rcard__tags { display: flex; gap: 4px; flex-wrap: wrap; align-content: start; }
 .rcard__tags .tag { max-width: 100%; min-height: 24px; height: auto; line-height: 16px; }
+.rcard__details:not(.rcard__details--expanded) .rcard__tags {
+  max-height: 52px; /* Два ряда тегов и отступ */
+  overflow: hidden;
+}
+.rcard__details--expanded .rcard__title,
+.rcard__details--expanded .rcard__ingredients {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.rcard__expand {
+  align-self: flex-start;
+  padding: var(--s2) var(--s1);
+  font: 700 13px/18px var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rcard__expand:hover { color: var(--orange); }

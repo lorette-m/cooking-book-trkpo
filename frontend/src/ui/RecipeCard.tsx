@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { RecipeCard as Card } from '@/api/types';
 import { photoUrl } from '@/api/upload';
@@ -11,6 +11,10 @@ import './cards.css';
 interface Props { recipe: Card; action?: ReactNode; showHeart?: boolean }
 
 export function RecipeCard({ recipe, action, showHeart }: Props) {
+  const details = useRef<HTMLAnchorElement>(null);
+  const detailsId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const [clipped, setClipped] = useState(false);
   const { byId } = useDictionary('cook-time-ranges');
   const { ingredients = [], dish_categories = [], diet_tags = [], cuisine_id, meal_type_id } = recipe;
   const meals = useDictionary('meal-types', meal_type_id != null);
@@ -23,6 +27,17 @@ export function RecipeCard({ recipe, action, showHeart }: Props) {
   const kinds = [meal ?? 'Приём пищи не указан', cuisine ?? 'Кухня не указана'];
   const composition = ingredients.map((id) => foods.byId.get(id) ?? (foods.isLoading ? '…' : '#' + id)).join(', ');
   const src = photoUrl(recipe.photo_key);
+
+  useLayoutEffect(() => {
+    if (expanded || !details.current) return;
+    const fields = Array.from(details.current.querySelectorAll('.rcard__title, .rcard__ingredients, .rcard__tags'));
+    const measure = () => setClipped(fields.some((field) => field.scrollHeight > field.clientHeight));
+    measure();
+    const observer = new ResizeObserver(measure);
+    fields.forEach((field) => observer.observe(field));
+    return () => observer.disconnect();
+  }, [expanded, recipe, composition, diets.byId, categories.byId]);
+
   return (
     <article className="rcard">
       <div className="rcard__ph">
@@ -31,7 +46,8 @@ export function RecipeCard({ recipe, action, showHeart }: Props) {
         </Link>
         {showHeart && <FavButton recipeId={recipe.id} iconOnly />}
       </div>
-      <Link to={`/recipes/${recipe.id}`} className="rcard__details">
+      <Link ref={details} id={detailsId} to={`/recipes/${recipe.id}`}
+        className={expanded ? 'rcard__details rcard__details--expanded' : 'rcard__details'}>
         <h3 className="t-title rcard__title">{recipe.title}</h3>
         <p className="rcard__meta"><Icon name="clock" size={16} />{byId.get(recipe.cook_time_range_id) ?? '—'} · {recipe.servings} порц.</p>
         {(meal_type_id !== undefined || cuisine_id !== undefined) && (
@@ -53,6 +69,12 @@ export function RecipeCard({ recipe, action, showHeart }: Props) {
           </div>
         )}
       </Link>
+      {(clipped || expanded) && (
+        <button type="button" className="rcard__expand" aria-expanded={expanded}
+          aria-controls={detailsId} onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Свернуть' : 'Показать полностью'}
+        </button>
+      )}
       {action && <div className="rcard__action">{action}</div>}
     </article>
   );
