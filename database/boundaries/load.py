@@ -7,6 +7,8 @@ import asyncpg
 from argon2 import PasswordHasher
 from redis.asyncio import Redis
 
+from catalog import replace_templates
+
 ROOT = Path(__file__).parent
 SIZES = {"empty": 0, "feed9": 9, "feed10": 10, "feed11": 11, "limits": 1001, "perf": 10000}
 
@@ -41,9 +43,21 @@ async def load(name):
             print(await counts(db))
             return
         async with db.transaction():
-            await db.execute((ROOT / "reset.sql").read_text(encoding="utf8"))
-            if name != "reset":
-                size = SIZES[name]
+            if name == "catalog":
+                await db.execute("LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE")
+            existing = name == "catalog" and await db.fetchval("SELECT EXISTS (SELECT FROM users)")
+            if existing and not await db.fetchval("""
+                SELECT EXISTS (SELECT FROM recipes r JOIN users u ON r.author_id=u.id
+                    WHERE u.login='author67' AND r.id=1001)
+                AND NOT EXISTS (SELECT FROM recipes WHERE id=10000 AND title='Блюдо 10000')
+            """):
+                raise ValueError(
+                    "Use an empty recipes_boundary database or the 1001-recipe dataset"
+                )
+            if not existing:
+                await db.execute((ROOT / "reset.sql").read_text(encoding="utf8"))
+            if name != "reset" and not existing:
+                size = 1001 if name == "catalog" else SIZES[name]
                 for key, value in [
                     ("size", str(size)),
                     ("reader", PasswordHasher().hash("Boundary67!")),
@@ -61,6 +75,9 @@ async def load(name):
                 actual = await counts(db)
                 if actual != expected:
                     raise RuntimeError(actual)
+            if name == "catalog":
+                changed = await replace_templates(db)
+                print("Updated template recipes:", changed)
         async with Redis.from_url(os.environ["REDIS_URL"]) as cache:
             await cache.incr("cat:version")
         print(name, await counts(db))
@@ -70,5 +87,5 @@ async def load(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Load a test dataset into recipes_boundary")
-    parser.add_argument("dataset", choices=[*SIZES, "reset", "status"])
+    parser.add_argument("dataset", choices=[*SIZES, "catalog", "reset", "status"])
     asyncio.run(load(parser.parse_args().dataset))
