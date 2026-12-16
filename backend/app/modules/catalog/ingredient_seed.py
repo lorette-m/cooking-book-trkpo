@@ -12,6 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.ingredient import INGREDIENT_NAME_MAX_LENGTH, Ingredient
+from app.modules.catalog.ingredient_aliases_v1 import ALIASES, name_key
 
 DATA_DIRECTORY = Path(__file__).resolve().parents[3] / "data"
 SNAPSHOT = DATA_DIRECTORY / "ingredients_ru.csv"
@@ -31,8 +32,9 @@ def normalize_name(name: str) -> str:
     return unicodedata.normalize("NFC", " ".join(name.split()))
 
 
-def name_key(name: str) -> str:
-    return name.lower().replace("ё", "е")
+def _add_ingredient(rows: dict[str, IngredientRow], wikidata_id: str, name: str) -> None:
+    wikidata_id, name = ALIASES.get(name_key(name), (wikidata_id, name))
+    rows.setdefault(name_key(name), IngredientRow(wikidata_id=wikidata_id, name=name))
 
 
 def parse_wikidata_rows(lines: Iterable[str]) -> list[IngredientRow]:
@@ -48,7 +50,7 @@ def parse_wikidata_rows(lines: Iterable[str]) -> list[IngredientRow]:
             raise ValueError(f"Invalid Wikidata identifier: {wikidata_id}")
         if len(name) <= INGREDIENT_NAME_MAX_LENGTH and RUSSIAN_LETTER.search(name):
             # The query sorts by usage so the most commonly cited entity wins name collisions.
-            ingredients.setdefault(name_key(name), {"wikidata_id": wikidata_id, "name": name})
+            _add_ingredient(ingredients, wikidata_id, name)
 
     if not ingredients:
         raise ValueError("Wikidata returned no Russian ingredients")
@@ -87,7 +89,7 @@ def load_snapshot(path: Path) -> list[IngredientRow]:
         reader = csv.DictReader(file)
         if reader.fieldnames != list(SNAPSHOT_FIELDS):
             raise ValueError(f"Invalid ingredient CSV columns: {path}")
-        ingredients = []
+        ingredients: dict[str, IngredientRow] = {}
         for row in reader:
             wikidata_id = row["wikidata_id"] or ""
             name = normalize_name(row["name"] or "")
@@ -97,10 +99,10 @@ def load_snapshot(path: Path) -> list[IngredientRow]:
                 or len(name) > INGREDIENT_NAME_MAX_LENGTH
             ):
                 raise ValueError(f"Invalid ingredient at {path}:{reader.line_num}")
-            ingredients.append(IngredientRow(wikidata_id=wikidata_id, name=name))
+            _add_ingredient(ingredients, wikidata_id, name)
     if not ingredients:
         raise ValueError(f"Ingredient CSV is empty: {path}")
-    return ingredients
+    return list(ingredients.values())
 
 
 async def insert_ingredients(session: AsyncSession, ingredients: list[IngredientRow]) -> int:

@@ -33,6 +33,8 @@ class DictionariesService:
         key = f"cat:v{version}:dict:{model.__tablename__}"
         if model is Cuisine:
             key += ":v2"  # До миграции 0007 в кэше могли остаться длинные названия.
+        if model is Ingredient:
+            key += ":v2"  # Исключаем результаты поиска со старыми ID синонимов.
         if words:
             key += f":{sha256(' '.join(words).encode()).hexdigest()}"
         if version:
