@@ -7,7 +7,13 @@
 .rcard__heart { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; background: var(--white); display: grid; place-items: center; }
 .rcard__title { padding: 0 var(--s1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 44px; }
 .rcard__meta { display: flex; align-items: center; gap: 6px; padding: 0 var(--s1); font: 500 12px/16px var(--font); color: var(--grey); }
-.rcard__action { margin-top: auto; padding-top: var(--s2); display: flex; gap: var(--s2); } .rcard__action > * { flex: 1; }
+.rcard__action { margin-top: auto; padding-top: var(--s2); display: flex; flex-wrap: wrap; gap: var(--s2); }
+.rcard__action > * { flex: 1; }
+.rcard__action > .btn:not(:only-child) {
+  flex: 1 1 5.5rem;
+  padding-inline: var(--s2);
+  font-size: 14px;
+}
 .ftile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 120px; padding: var(--s4); border-radius: var(--r-card); text-align: left; color: var(--ink); }
 .ftile--fav { color: var(--white); }
 .ftile__icon { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--white); color: var(--ink); display: grid; place-items: center; }
@@ -20,3 +26,16 @@
 @media (min-width: 768px) { .fav-desk { display: inline-flex; } }
 @media (max-width: 767px) { .rcard__action:has(> .fav-desk) { display: none; } }
 .rcard__heart { cursor: pointer; border: 0; }
+
+.rcard { min-width: 0; overflow-wrap: anywhere; }
+.rcard__details { display: grid; gap: var(--s2); }
+.rcard__kind, .rcard__ingredients, .rcard__tags { padding-inline: var(--s1); }
+.rcard__kind { font: 700 13px/18px var(--font); }
+.rcard__ingredients {
+  font: 400 13px/18px var(--font); color: var(--grey);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}
+.rcard__ingredients strong { color: var(--ink); margin-right: 3px; }
+.rcard__tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.rcard__tags .tag { max-width: 100%; min-height: 24px; height: auto; line-height: 16px; }

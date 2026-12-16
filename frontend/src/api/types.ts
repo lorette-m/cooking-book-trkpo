@@ -4,13 +4,15 @@ export interface DictResponse { items: DictItem[] }
 export interface User { id: number; login: string; diet_tags: number[] }
 export interface Tokens { access_token: string; refresh_token: string }
 
-export interface RecipeCard {
+// До обновления API и в старых ответах кэша новые поля списка могут отсутствовать.
+export interface RecipeCard extends Pick<RecipeInput, 'title' | 'photo_key' | 'cook_time_range_id' | 'servings'> {
   id: number;
   author_id: number;
-  title: string;
-  photo_key: string | null;
-  cook_time_range_id: number;
-  servings: number;
+  ingredients?: number[];
+  dish_categories?: number[];
+  diet_tags?: number[];
+  cuisine_id?: number | null;
+  meal_type_id?: number | null;
 }
 export interface Page<T> { items: T[]; total: number; page: number; per_page: number }
 export interface FeedPage { items: RecipeCard[]; next_cursor: string | null }
@@ -22,6 +24,7 @@ export interface RecipeInput {
   photo_key: string | null;
   diet_tags: number[];
   dish_categories: number[];
+  meal_type_id?: number | null;
   cuisine_id: number | null;
   cook_time_range_id: number;
   servings: number;
@@ -45,6 +48,10 @@ export interface RecipeSearchParams {
 export const FAVORITES_NAME = 'Избранное';
 
 export const LIMITS = {
+  searchMin: 3,
+  searchMax: 150,
+  searchCuisines: 3,
+  categoriesPerRecipe: 2,
   ingredientsPerRecipe: 30,
   stepsPerRecipe: 50,
   recipesPerAuthor: 1000,

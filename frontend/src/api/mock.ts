@@ -6,26 +6,46 @@ type U = { id: number; login: string; password: string; diet_tags: number[] };
 type DB = { users: U[]; recipes: Recipe[]; folders: Folder[]; links: { f: number; r: number }[]; seq: number };
 const D: Record<string, string[]> = {
   'cook-time-ranges': ['до 15 мин', '15–30 мин', '30–60 мин', 'более 60 мин'],
+  'meal-types': ['Завтрак', 'Обед', 'Ужин', 'Перекус'],
   cuisines: ['Азиатская', 'Итальянская', 'Тайская', 'Русская', 'Украинская', 'Японская', 'Европейская', 'Американская'],
-  'diet-tags': ['безлактозное', 'вегетарианское', 'безглютеновое', 'веганское'],
+  'diet-tags': ['безлактозное', 'вегетарианское', 'безглютеновое', 'веганское', 'безалкогольное'],
   'dish-categories': ['Первое блюдо', 'Горячее блюдо', 'Закуска', 'Салат', 'Десерт', 'Напиток'],
-  ingredients: ['Куриное филе', 'Сливки', 'Шампиньоны', 'Лук репчатый', 'Соль', 'Свёкла', 'Говядина', 'Капуста', 'Авокадо', 'Нут', 'Спагетти', 'Бекон', 'Яйца', 'Пармезан', 'Креветки', 'Кокосовое молоко', 'Лайм', 'Мята', 'Рис', 'Томаты', 'Курица', 'Картофель', 'Морковь', 'Чеснок', 'Молоко', 'Мука', 'Сливочное масло', 'Сахар', 'Сметана', 'Перец чёрный'],
+  ingredients: ['Куриное филе', 'Сливки', 'Шампиньоны', 'Лук репчатый', 'Соль', 'Свёкла', 'Говядина', 'Капуста', 'Авокадо', 'Нут', 'Спагетти', 'Бекон', 'Яйца', 'Пармезан', 'Креветки', 'Кокосовое молоко', 'Лайм', 'Мята', 'Рис', 'Томаты', 'Курица', 'Картофель', 'Морковь', 'Чеснок', 'Молоко', 'Мука', 'Сливочное масло', 'Сахар', 'Сметана', 'Перец чёрный', 'Газированная вода', 'Лёд', 'Карри', 'Пампушки'],
 };
 const dict = (n: string) => ({ items: (D[n] ?? []).map((name, i) => ({ id: i + 1, name })) });
 const steps = (t: string[]) => t.map((description, i) => ({ step_no: i + 1, description, photo_key: null }));
-const rec = (id: number, author_id: number, title: string, ing: number[], diet: number[], cat: number[], cu: number, time: number, sv: number): Recipe => ({
-  id, author_id, title, ingredients: ing, photo_key: null, diet_tags: diet, dish_categories: cat, cuisine_id: cu, cook_time_range_id: time, servings: sv,
-  recipe_steps: steps(['Нарежьте ингредиенты', 'Обжарьте основу на среднем огне', 'Добавьте сливки или соус и доведите до готовности']), created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-01T10:00:00Z' });
+const instructions: Record<number, string[]> = {
+  1: ['Нарежьте курицу, лук и шампиньоны.', 'Обжарьте курицу и овощи, посолите.', 'Влейте сливки и тушите до готовности курицы.'],
+  2: ['Приготовьте бульон из говядины.', 'Нашинкуйте капусту, свёклу и лук.', 'Добавьте овощи в бульон и варите до мягкости. Подавайте с пампушками.'],
+  3: ['Нарежьте авокадо и смешайте с готовым нутом.', 'Заправьте салат соком лайма.'],
+  4: ['Сварите спагетти и обжарьте бекон.', 'Смешайте яйца с тёртым пармезаном.', 'Соедините с пастой и беконом, прогрейте соус до загустения.'],
+  5: ['Разогрейте кокосовое молоко.', 'Сварите в нём креветки и добавьте сок лайма.'],
+  6: ['Разомните мяту с ломтиками лайма.', 'Добавьте лёд и газированную воду.'],
+  7: ['Отварите рис.', 'Нарежьте курицу и тушите в кокосовом молоке с карри до готовности.', 'Подавайте с рисом.'],
+  8: ['Сварите рис и переложите в миску.', 'Добавьте нарезанные томаты и авокадо.'],
+  9: ['Взбейте яйца с молоком.', 'Нарежьте томаты, залейте яичной смесью и готовьте под крышкой до застывания.'],
+  10: ['Натрите морковь и измельчите чеснок.', 'Перемешайте со сметаной.'],
+  11: ['Промойте рис и залейте молоком.', 'Варите на слабом огне до мягкости, добавьте сахар.'],
+  12: ['Нарежьте картофель, грибы и лук.', 'Обжарьте грибы с луком, добавьте картофель и готовьте до мягкости. Посолите.'],
+};
+const rec = (id: number, author_id: number, title: string, ing: number[], diet: number[], cat: number[], cu: number, time: number, sv: number, meal: number): Recipe => ({
+  id, author_id, title, meal_type_id: meal, ingredients: ing, photo_key: null, diet_tags: diet, dish_categories: cat, cuisine_id: cu, cook_time_range_id: time, servings: sv,
+  recipe_steps: steps(instructions[id]), created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-01T10:00:00Z' });
 const seed = (): DB => ({ seq: 100,
   users: [{ id: 1, login: 'anna_cook', password: 'Password1', diet_tags: [] }, { id: 2, login: 'chef_ivan', password: 'Password1', diet_tags: [] }],
-  recipes: [rec(1, 1, 'Сливочная курица с грибами', [1, 2, 3, 4, 5], [3], [2], 8, 3, 4), rec(2, 1, 'Борщ с пампушками', [6, 7, 8, 4], [], [1], 5, 4, 6), rec(3, 1, 'Салат с авокадо и нутом', [9, 10, 17], [2, 4], [4], 8, 1, 2),
-    rec(4, 2, 'Паста карбонара', [11, 12, 13, 14], [], [2], 2, 2, 2), rec(5, 2, 'Том ям с креветками и кокосовым молоком', [15, 16, 17], [1], [1], 3, 3, 3), rec(6, 2, 'Мохито', [17, 18], [2, 3, 4], [6], 8, 1, 1),
-    rec(7, 2, 'Курица карри', [1, 16, 19], [1], [2], 1, 3, 4), rec(8, 2, 'Овощная чаша с рисом', [19, 20, 9], [2, 3], [2], 6, 2, 2)],
+  recipes: [rec(1, 1, 'Сливочная курица с грибами', [1, 2, 3, 4, 5], [3], [2], 8, 3, 4, 3), rec(2, 1, 'Борщ с пампушками', [6, 7, 8, 4, 34], [], [1], 5, 4, 6, 2), rec(3, 1, 'Салат с авокадо и нутом', [9, 10, 17], [2, 4], [4], 8, 1, 2, 4),
+    rec(4, 2, 'Паста карбонара', [11, 12, 13, 14], [], [2], 2, 2, 2, 3), rec(5, 2, 'Том ям с креветками и кокосовым молоком', [15, 16, 17], [1], [1], 3, 3, 3, 2), rec(6, 2, 'Мохито', [17, 18, 31, 32], [2, 3, 4, 5], [6], 8, 1, 1, 4),
+    rec(7, 2, 'Курица карри', [1, 16, 19, 33], [1], [2], 1, 3, 4, 2), rec(8, 2, 'Овощная чаша с рисом', [19, 20, 9], [2, 3], [2], 6, 2, 2, 3),
+    rec(9, 1, 'Омлет с томатами', [13, 20, 25], [2, 3], [2], 7, 1, 2, 1),
+    rec(10, 2, 'Морковный салат с чесноком', [23, 24, 29], [2, 3], [4], 4, 1, 2, 4),
+    rec(11, 2, 'Рисовая каша на молоке', [19, 25, 28], [2, 3], [2], 4, 2, 2, 1),
+    rec(12, 2, 'Картофель с грибами', [22, 3, 4, 5], [2, 3, 4], [2], 4, 3, 4, 3)],
   folders: [{ id: 1, user_id: 1, name: FAVORITES_NAME, is_default: true }, { id: 2, user_id: 1, name: 'На ужин', is_default: false }], links: [{ f: 1, r: 2 }, { f: 2, r: 4 }] });
 
 const load = (): DB => {
   try {
     const db = JSON.parse(localStorage.getItem('mock_db') ?? '') as DB;
+    for (const recipe of db.recipes) recipe.meal_type_id ??= null;
     for (const folder of db.folders) {
       folder.is_default ??= folder.name === FAVORITES_NAME;
     }
@@ -44,7 +64,29 @@ function folderName(value: unknown): string {
 }
 const save = (db: DB) => { try { localStorage.setItem('mock_db', JSON.stringify(db)); } catch { /* квота */ } };
 const arr = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : v == null ? [] : [Number(v)]);
-const card = (r: Recipe): RecipeCard => ({ id: r.id, author_id: r.author_id, title: r.title, photo_key: r.photo_key, cook_time_range_id: r.cook_time_range_id, servings: r.servings });
+const card = ({ id, author_id, title, photo_key, cook_time_range_id, servings,
+  ingredients, dish_categories, diet_tags, cuisine_id, meal_type_id }: Recipe): RecipeCard => ({
+  id, author_id, title, photo_key, cook_time_range_id, servings,
+  ingredients, dish_categories, diet_tags, cuisine_id, meal_type_id,
+});
+
+function feedPage(recipes: Recipe[], cursor: unknown) {
+  // Keep the remaining shuffled IDs in the cursor so later pages cannot repeat a card.
+  const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  let ids: number[];
+  if (typeof cursor === 'string') {
+    ids = cursor.split(',').map(Number).filter((id) => byId.has(id));
+  } else {
+    ids = [...byId.keys()];
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+  }
+  const items = ids.splice(0, LIMITS.listBlock).map((id) => card(byId.get(id)!));
+  return { items, next_cursor: ids.length ? ids.join(',') : null };
+}
+
 const page = (all: RecipeCard[], q: Record<string, unknown>) => { const per = Number(q.per_page ?? 10), p = Number(q.page ?? 1); return { items: all.slice((p - 1) * per, p * per), total: all.length, page: p, per_page: per }; };
 
 export async function mockRequest<T>(path: string, o: { method?: string; query?: Record<string, unknown>; body?: unknown }): Promise<T> {
@@ -74,14 +116,17 @@ export async function mockRequest<T>(path: string, o: { method?: string; query?:
   if (path === '/users/me/recipes') return page(db.recipes.filter((r) => r.author_id === need().id).map(card), q) as T;
   if ((x = path.match(/^\/dictionaries\/(.+)$/))) return dict(x[1]) as T;
   if (path === '/feed') {
-    const off = Number(q.cursor ?? 0), all = [...db.recipes].reverse().map(card);
-    return { items: all.slice(off, off + 10), next_cursor: off + 10 < all.length ? String(off + 10) : null } as T;
+    const diets = arr(q.diet_tags);
+    const all = db.recipes.filter((recipe) => diets.every((tag) => recipe.diet_tags.includes(tag)));
+    return feedPage(all, q.cursor) as T;
   }
   if (path === '/recipes' && m === 'GET') {
-    const ing = arr(q.ingredients), cu = arr(q.cuisines), dt = arr(q.diet_tags), ct = arr(q.dish_categories), t = String(q.q ?? '').toLowerCase();
-    return page(db.recipes.filter((r) => ing.every((i) => r.ingredients.includes(i)) && (!cu.length || (r.cuisine_id != null && cu.includes(r.cuisine_id))) &&
+    const ing = arr(q.ingredients), cu = arr(q.cuisines), dt = arr(q.diet_tags), ct = arr(q.dish_categories), t = String(q.q ?? '').trim().toLowerCase();
+    const matches = (r: Recipe) => ing.filter((i) => r.ingredients.includes(i)).length;
+    return page(db.recipes.filter((r) => (!ing.length || matches(r) > 0) && (!cu.length || (r.cuisine_id != null && cu.includes(r.cuisine_id))) &&
       dt.every((d) => r.diet_tags.includes(d)) && (!ct.length || r.dish_categories.some((c) => ct.includes(c))) &&
-      (!q.cook_time_range_id || r.cook_time_range_id === Number(q.cook_time_range_id)) && r.title.toLowerCase().includes(t)).map(card), q) as T;
+      (!q.cook_time_range_id || r.cook_time_range_id === Number(q.cook_time_range_id)) && r.title.toLowerCase().includes(t))
+      .sort((a, b) => matches(b) - matches(a) || b.id - a.id).map(card), q) as T;
   }
   if (path === '/recipes' && m === 'POST') {
     const r = { ...b, id: db.seq++, author_id: need().id, created_at: new Date().toISOString(), updated_at: new Date().toISOString() } as Recipe;

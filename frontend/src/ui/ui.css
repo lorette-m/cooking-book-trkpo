@@ -73,3 +73,16 @@
 .ingredient-options button:hover {
   background: var(--paper);
 }
+
+.error-toast {
+  position: fixed;
+  z-index: 150;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 100% - 32px);
+  border: 1px solid #f2b8b0;
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+}
+.error-toast button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin-left: auto; }

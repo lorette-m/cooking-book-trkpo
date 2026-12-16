@@ -19,8 +19,14 @@ export function MyRecipesSection({ perPage }: { perPage: number }) {
       {q.isError && <Banner kind="error">Не удалось загрузить ваши рецепты. Повторите позже.</Banner>}
       <div className="grid grid--cards grid--3">
         {q.isLoading && Array.from({ length: perPage }, (_, i) => <RecipeCardSkeleton key={i} />)}
-        {q.data?.items.map((r) => <RecipeCard key={r.id} recipe={r} action={<><Link to={`/recipes/${r.id}/edit`}><Button variant="outline" size="md" block>Изменить</Button></Link>
-          <Button variant="danger-outline" size="md" onClick={() => setDel(r)}>Удалить</Button></>} />)}
+        {q.data?.items.map((r) => (
+          <RecipeCard key={r.id} recipe={r} action={
+            <>
+              <Link to={`/recipes/${r.id}/edit`} className="btn btn--outline btn--md">Изменить</Link>
+              <Button variant="danger-outline" size="md" onClick={() => setDel(r)}>Удалить</Button>
+            </>
+          } />
+        ))}
       </div>
       {q.data?.total === 0 && <Banner kind="info">Вы ещё не создали ни одного рецепта.</Banner>}
       {q.data && <Pagination page={page} total={q.data.total} perPage={perPage} onChange={setPage} />}

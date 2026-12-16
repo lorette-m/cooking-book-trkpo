@@ -15,7 +15,7 @@ import { IngredientPicker } from '@/ui/IngredientPicker';
 import '@/ui/ui.css';
 import './RecipeFormPage.css';
 
-const MAX_DESC = 3000;
+const MAX_DESC = 5000;
 type Step = { uid: number; description: string; photo_key: string | null };
 let uid = 1;
 
@@ -23,7 +23,7 @@ function Select({ label, value, onChange, children, error }: { label: string; va
   return (
     <div className={`field ${error ? 'field--error' : ''}`}>
       <label className="field__label">{label}</label>
-      <div className="field__box"><select className="field__input" value={value} onChange={(e) => onChange(e.target.value)}>{children}</select><Icon name="chevronDown" size={18} /></div>
+      <div className="field__box"><select aria-label={label} className="field__input" value={value} onChange={(e) => onChange(e.target.value)}>{children}</select><Icon name="chevronDown" size={18} /></div>
       {error && <p className="field__error"><Icon name="alert" size={14} />{error}</p>}
     </div>
   );
@@ -32,8 +32,11 @@ function Select({ label, value, onChange, children, error }: { label: string; va
 function Form({ initial, editId }: { initial?: Recipe; editId?: number }) {
   const nav = useNavigate(); const qc = useQueryClient();
   const cuisines = useDictionary('cuisines'), times = useDictionary('cook-time-ranges'), diets = useDictionary('diet-tags'), cats = useDictionary('dish-categories');
+  const meals = useDictionary('meal-types');
+  const [meal, setMeal] = useState(String(initial?.meal_type_id ?? ''));
   const [title, setTitle] = useState(initial?.title ?? ''); const [photo, setPhoto] = useState(initial?.photo_key ?? null);
-  const [cat, setCat] = useState(String(initial?.dish_categories[0] ?? '')); const [cuisine, setCuisine] = useState(String(initial?.cuisine_id ?? ''));
+  const [categories, setCategories] = useState<number[]>(initial?.dish_categories ?? []);
+  const [cuisine, setCuisine] = useState(String(initial?.cuisine_id ?? ''));
   const [time, setTime] = useState(String(initial?.cook_time_range_id ?? '')); const [servings, setServings] = useState(String(initial?.servings ?? ''));
   const [dtags, setDtags] = useState<number[]>(initial?.diet_tags ?? []); const [ingr, setIngr] = useState<number[]>(initial?.ingredients ?? []);
   const [steps, setSteps] = useState<Step[]>(initial?.recipe_steps.map((s) => ({ uid: uid++, description: s.description, photo_key: s.photo_key })) ?? [{ uid: uid++, description: '', photo_key: null }]);
@@ -54,7 +57,8 @@ function Form({ initial, editId }: { initial?: Recipe; editId?: number }) {
     if (steps.some((s) => !s.description.trim())) e.steps = 'Заполните описание каждого шага или удалите лишний.';
     setErrs(e); setFormErr(null);
     if (Object.keys(e).length) { setFormErr('Исправьте ошибки в форме, они отмечены красным.'); return; }
-    save.mutate({ title: t, ingredients: ingr, photo_key: photo, diet_tags: dtags, dish_categories: cat ? [Number(cat)] : [], cuisine_id: cuisine ? Number(cuisine) : null,
+    save.mutate({ title: t, ingredients: ingr, photo_key: photo, diet_tags: dtags, dish_categories: categories, cuisine_id: cuisine ? Number(cuisine) : null,
+      ...(meals.items.length ? { meal_type_id: meal ? Number(meal) : null } : {}),
       cook_time_range_id: Number(time), servings: sv, recipe_steps: steps.map((s, i) => ({ step_no: i + 1, description: s.description.trim(), photo_key: s.photo_key })) });
   }
   const upd = (u: number, p: Partial<Step>) => setSteps((a) => a.map((s) => (s.uid === u ? { ...s, ...p } : s)));
@@ -68,8 +72,23 @@ function Form({ initial, editId }: { initial?: Recipe; editId?: number }) {
         <div className="rf__col">
           <Field label="Название (3–150 символов)" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} error={errs.title} placeholder="Сливочная курица с грибами" />
           <div><p className="field__label" style={{ marginBottom: 6 }}>Фото готового блюда</p><PhotoPicker value={photo} onChange={setPhoto} label="Загрузить фото" /></div>
-          <Select label="Категория" value={cat} onChange={setCat}><option value="">Не выбрано</option>{cats.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select>
+          <div>
+            <p className="field__label">Категории блюда · до {LIMITS.categoriesPerRecipe}</p>
+            <div className="rf__chips" role="group" aria-label="Категории блюда">
+              {cats.items.map(({ id, name }) => (
+                <button type="button" key={id} className="chip" aria-pressed={categories.includes(id)}
+                  disabled={categories.length >= LIMITS.categoriesPerRecipe && !categories.includes(id)}
+                  onClick={() => setCategories(tgl(categories, id))}>{name}</button>
+              ))}
+            </div>
+          </div>
           <Select label="Тип кухни" value={cuisine} onChange={setCuisine}><option value="">Не выбрано</option>{cuisines.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select>
+          {meals.items.length > 0 && (
+            <Select label="Приём пищи" value={meal} onChange={setMeal}>
+              <option value="">Не указан</option>
+              {meals.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+            </Select>
+          )}
           <Select label="Время приготовления" value={time} onChange={setTime} error={errs.time}><option value="">Выберите</option>{times.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select>
           <Field label="Количество порций (до 1000)" inputMode="numeric" value={servings} onChange={(e) => setServings(e.target.value.replace(/\D/g, ''))} error={errs.servings} maxLength={4} />
           <div><p className="field__label" style={{ marginBottom: 6 }}>Особенности питания</p>

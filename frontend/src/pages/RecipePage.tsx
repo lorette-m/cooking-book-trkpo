@@ -21,6 +21,7 @@ export default function RecipePage() {
   const id = Number(useParams().id); const nav = useNavigate(); const qc = useQueryClient(); const { user } = useAuth();
   const [sheet, setSheet] = useState(false); const [confirm, setConfirm] = useState(false);
   const q = useQuery({ queryKey: ['recipe', id], queryFn: () => recipesApi.get(id), retry: false });
+  const meals = useDictionary('meal-types', q.data?.meal_type_id != null);
   const times = useDictionary('cook-time-ranges'), cuis = useDictionary('cuisines'), diets = useDictionary('diet-tags'), cats = useDictionary('dish-categories'), ings = useDictionary('ingredients');
   const del = useMutation({ mutationFn: () => recipesApi.remove(id), onSuccess: () => { qc.invalidateQueries(); nav('/profile', { replace: true }); } });
 
@@ -47,6 +48,7 @@ export default function RecipePage() {
       <div className="rp__meta">
         <span><Icon name="clock" size={16} />{times.byId.get(r.cook_time_range_id) ?? '—'}</span>
         <span><Icon name="user" size={16} />{r.servings} порц.</span>
+        {r.meal_type_id && <span>{meals.byId.get(r.meal_type_id)}</span>}
         {r.cuisine_id && <span><Icon name="utensils" size={16} />{cuis.byId.get(r.cuisine_id)}</span>}
       </div>
       {tags.length > 0 && <div className="rp__tags">{tags.map((t, i) => <span key={t} className={`tag tag--${TAG[i % TAG.length]}`}>{t}</span>)}</div>}
