@@ -5,7 +5,7 @@ import { FAVORITES_NAME, LIMITS } from '@/api/types';
 import { ApiError } from '@/api/client';
 import { useFolders } from '@/hooks/useFolderTotals';
 import { FolderTile } from '@/ui/FolderTile';
-import { Field } from '@/ui/Field';
+import { NameField } from '@/ui/Field';
 import { Button } from '@/ui/Button';
 import { Banner } from '@/ui/Banner';
 import '@/ui/ui.css';
@@ -38,7 +38,7 @@ export default function FoldersPage() {
         {f.folders.map((x, i) => <FolderTile key={x.id} id={x.id} name={x.name} count={f.totalOf(i)} favorite={x.is_default} />)}
       </div>
       <form onSubmit={submit} className="rp__card" style={{ display: 'grid', gap: 12, maxWidth: 480 }} noValidate>
-        <Field label="Название папки" value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, На ужин" error={err} hint={`до ${LIMITS.folderNameLength} символов`} />
+        <NameField label="Название папки" value={name} onChange={setName} placeholder="Например, На ужин" error={err} hint={`до ${LIMITS.folderNameLength} символов`} />
         <Button type="submit" variant="ink" size="lg" block disabled={create.isPending || customCount >= LIMITS.folders}>{create.isPending ? 'Создаём…' : 'Создать папку'}</Button>
         <p className="t-caption">Папок: {customCount} из {LIMITS.folders}</p>
       </form>

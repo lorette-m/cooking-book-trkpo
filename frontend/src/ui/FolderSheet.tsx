@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { foldersApi } from '@/api/endpoints';
 import { ApiError } from '@/api/errors';
@@ -17,6 +17,17 @@ async function allIds(fid: number) {
 export function FolderSheet({ recipeId, onClose }: { recipeId: number; onClose: () => void }) {
   const qc = useQueryClient();
   const [removal, setRemoval] = useState<Folder | null>(null);
+  const folderList = useRef<HTMLDivElement>(null);
+  const scrollPosition = useRef(0);
+  // Диалог подтверждения временно заменяет список. Вернёмся к выбранной папке.
+  useLayoutEffect(() => {
+    if (folderList.current) folderList.current.scrollTop = scrollPosition.current;
+  }, [removal]);
+
+  function confirmRemoval(folder: Folder) {
+    scrollPosition.current = folderList.current?.scrollTop ?? 0;
+    setRemoval(folder);
+  }
   const folders = useQuery({ queryKey: ['folders'], queryFn: foldersApi.list });
   const list = folders.data?.items ?? [];
   const members = useQueries({ queries: list.map((f) => ({ queryKey: ['folder-ids', f.id], queryFn: () => allIds(f.id) })) });
@@ -41,20 +52,22 @@ export function FolderSheet({ recipeId, onClose }: { recipeId: number; onClose: 
     <BottomSheet onClose={onClose}>
       <h2 className="t-h3" style={{ padding: '0 8px 4px' }}>Добавить в папки</h2>
       {flip.isError && <Banner kind="error">{errorMessage}</Banner>}
-      {list.map((f, i) => {
-        const has = flip.isPending && flip.variables.fid === f.id
-          ? !flip.variables.remove
-          : members[i]?.data?.includes(recipeId) ?? false;
-        return (
-          <button key={f.id} role="checkbox" aria-checked={has} disabled={flip.isPending || !members[i]?.data}
-            onClick={() => has ? setRemoval(f) : flip.mutate({ fid: f.id, remove: false })}
-            style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '0 8px', textAlign: 'left', font: '600 15px var(--font)' }}>
-            <span style={{ width: 24, height: 24, borderRadius: 8, display: 'grid', placeItems: 'center', border: '2px solid var(--ink)', background: has ? 'var(--ink)' : 'var(--white)', color: 'var(--white)' }}>{has && <Icon name="check" size={16} />}</span>
-            {f.name}
-          </button>
-        );
-      })}
-      {!folders.isLoading && list.length === 0 && <Banner kind="info">Папок пока нет. Создайте первую на экране «Папки».</Banner>}
+      <div className="folder-list" ref={folderList} role="group" aria-label="Список папок">
+        {list.map((f, i) => {
+          const has = flip.isPending && flip.variables.fid === f.id
+            ? !flip.variables.remove
+            : members[i]?.data?.includes(recipeId) ?? false;
+          return (
+            <button key={f.id} className="folder-list__item" type="button" role="checkbox"
+              aria-checked={has} disabled={flip.isPending || !members[i]?.data}
+              onClick={() => has ? confirmRemoval(f) : flip.mutate({ fid: f.id, remove: false })}>
+              <span className="folder-list__check">{has && <Icon name="check" size={16} />}</span>
+              <span>{f.name}</span>
+            </button>
+          );
+        })}
+        {!folders.isLoading && list.length === 0 && <Banner kind="info">Папок пока нет. Создайте первую на экране «Папки».</Banner>}
+      </div>
       <Button variant="ink" size="lg" block onClick={onClose} style={{ marginTop: 8 }}>Готово</Button>
     </BottomSheet>
   );

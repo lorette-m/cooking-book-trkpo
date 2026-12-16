@@ -7,7 +7,7 @@ import { LIMITS, type Recipe, type RecipeInput } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import { useDictionary } from '@/hooks/useDictionary';
 import { Button } from '@/ui/Button';
-import { Field } from '@/ui/Field';
+import { Field, NameField } from '@/ui/Field';
 import { Banner } from '@/ui/Banner';
 import { Icon } from '@/ui/Icon';
 import { PhotoPicker } from '@/ui/PhotoPicker';
@@ -70,7 +70,7 @@ function Form({ initial, editId }: { initial?: Recipe; editId?: number }) {
       {formErr && <Banner kind="error">{formErr}</Banner>}
       <div className="rf__cols">
         <div className="rf__col">
-          <Field label="Название (3–150 символов)" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} error={errs.title} placeholder="Сливочная курица с грибами" />
+          <NameField label="Название (3–150 символов)" value={title} onChange={setTitle} maxLength={150} error={errs.title} placeholder="Сливочная курица с грибами" />
           <div><p className="field__label" style={{ marginBottom: 6 }}>Фото готового блюда</p><PhotoPicker value={photo} onChange={setPhoto} label="Загрузить фото" /></div>
           <div>
             <p className="field__label">Категории блюда · до {LIMITS.categoriesPerRecipe}</p>
