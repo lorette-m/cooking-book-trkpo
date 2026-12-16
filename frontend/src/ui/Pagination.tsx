@@ -1,13 +1,56 @@
 import { Icon } from './Icon';
+import './pagination.css';
 
-export function Pagination({ page, total, perPage, onChange }: { page: number; total: number; perPage: number; onChange: (p: number) => void }) {
-  const n = Math.ceil(total / perPage); if (n <= 1) return null;
-  const b = (on: boolean): React.CSSProperties => ({ minWidth: 40, height: 40, borderRadius: 999, display: 'grid', placeItems: 'center', font: '700 14px var(--font)', background: on ? 'var(--ink)' : 'var(--white)', color: on ? 'var(--white)' : 'var(--ink)', border: '2px solid ' + (on ? 'var(--ink)' : 'var(--line-2)') });
+type PaginationProps = {
+  page: number;
+  total: number;
+  perPage: number;
+  onChange: (page: number) => void;
+};
+
+function visiblePages(current: number, last: number): (number | '…')[] {
+  if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
+
+  const middle = Math.ceil(last / 2);
+  if (current <= 4) {
+    return middle > 6 ? [1, 2, 3, 4, 5, '…', middle, last] : [1, 2, 3, 4, 5, '…', last];
+  }
+  if (current >= last - 3) {
+    const end = [last - 4, last - 3, last - 2, last - 1, last];
+    return middle < last - 5 ? [1, middle, '…', ...end] : [1, '…', ...end];
+  }
+  return [1, '…', current - 1, current, current + 1, '…', last];
+}
+
+export function Pagination({ page, total, perPage, onChange }: PaginationProps) {
+  const last = Math.ceil(total / perPage);
+  if (last <= 1) return null;
+  const current = Math.min(Math.max(page, 1), last);
+
   return (
-    <nav aria-label="Страницы" style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 24, flexWrap: 'wrap' }}>
-      <button style={b(false)} aria-label="Назад" disabled={page === 1} onClick={() => onChange(page - 1)}><Icon name="chevronLeft" size={18} /></button>
-      {Array.from({ length: n }, (_, i) => i + 1).map((p) => <button key={p} style={b(p === page)} aria-current={p === page ? 'page' : undefined} onClick={() => onChange(p)}>{p}</button>)}
-      <button style={b(false)} aria-label="Вперёд" disabled={page === n} onClick={() => onChange(page + 1)}><Icon name="chevronRight" size={18} /></button>
+    <nav aria-label="Страницы" className="pagination">
+      <div className="pagination__row">
+        <button type="button" aria-label="Назад" disabled={current === 1} onClick={() => onChange(current - 1)}>
+          <Icon name="chevronLeft" size={18} />
+        </button>
+        {visiblePages(current, last).map((item, index) => item === '…' ? (
+          <span key={`gap-${index}`} aria-hidden="true">…</span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            className={last > 7 && item > 1 && item < last && Math.abs(item - current) > 3
+              ? 'pagination__shortcut' : undefined}
+            aria-current={item === current ? 'page' : undefined}
+            onClick={() => onChange(item)}
+          >
+            {item}
+          </button>
+        ))}
+        <button type="button" aria-label="Вперёд" disabled={current === last} onClick={() => onChange(current + 1)}>
+          <Icon name="chevronRight" size={18} />
+        </button>
+      </div>
     </nav>
   );
 }
