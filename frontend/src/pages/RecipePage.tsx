@@ -21,7 +21,7 @@ export default function RecipePage() {
   const id = Number(useParams().id); const nav = useNavigate(); const qc = useQueryClient(); const { user } = useAuth();
   const [sheet, setSheet] = useState(false); const [confirm, setConfirm] = useState(false);
   const q = useQuery({ queryKey: ['recipe', id], queryFn: () => recipesApi.get(id), retry: false });
-  const meals = useDictionary('meal-types');
+  const meals = useDictionary('meal-types', q.data?.meal_type_id != null);
   const times = useDictionary('cook-time-ranges'), cuis = useDictionary('cuisines'), diets = useDictionary('diet-tags'), cats = useDictionary('dish-categories'), ings = useDictionary('ingredients');
   const del = useMutation({ mutationFn: () => recipesApi.remove(id), onSuccess: () => { qc.invalidateQueries(); nav('/profile', { replace: true }); } });
 

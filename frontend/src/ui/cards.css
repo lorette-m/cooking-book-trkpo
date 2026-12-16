@@ -31,7 +31,11 @@
 .rcard__details { display: grid; gap: var(--s2); }
 .rcard__kind, .rcard__ingredients, .rcard__tags { padding-inline: var(--s1); }
 .rcard__kind { font: 700 13px/18px var(--font); }
-.rcard__ingredients { font: 400 13px/18px var(--font); color: var(--grey); }
+.rcard__ingredients {
+  font: 400 13px/18px var(--font); color: var(--grey);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere;
+}
 .rcard__ingredients strong { color: var(--ink); margin-right: 3px; }
 .rcard__tags { display: flex; gap: 4px; flex-wrap: wrap; }
 .rcard__tags .tag { max-width: 100%; min-height: 24px; height: auto; line-height: 16px; }

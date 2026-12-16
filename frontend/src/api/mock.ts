@@ -65,8 +65,9 @@ function folderName(value: unknown): string {
 const save = (db: DB) => { try { localStorage.setItem('mock_db', JSON.stringify(db)); } catch { /* квота */ } };
 const arr = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : v == null ? [] : [Number(v)]);
 const card = ({ id, author_id, title, photo_key, cook_time_range_id, servings,
-  ingredients, diet_tags, cuisine_id, meal_type_id }: Recipe): RecipeCard => ({
-  id, author_id, title, photo_key, cook_time_range_id, servings, ingredients, diet_tags, cuisine_id, meal_type_id,
+  ingredients, dish_categories, diet_tags, cuisine_id, meal_type_id }: Recipe): RecipeCard => ({
+  id, author_id, title, photo_key, cook_time_range_id, servings,
+  ingredients, dish_categories, diet_tags, cuisine_id, meal_type_id,
 });
 
 function feedPage(recipes: Recipe[], cursor: unknown) {
