@@ -3,10 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import FEED_BLOCK_SIZE
 from app.models.recipe import Recipe, recipes_with_diet_tags
+from app.modules.catalog.recipe_cards import CARD_COLUMNS
 from app.modules.feed.cursor import FeedCursor
 from app.schemas.recipe_card import RecipeCard
-
-_CARD_COLUMNS = tuple(getattr(Recipe, name) for name in RecipeCard.model_fields)
 
 
 class FeedRepository:
@@ -18,7 +17,7 @@ class FeedRepository:
     ) -> tuple[list[RecipeCard], FeedCursor | None]:
         recipe_hash = func.md5(cast(Recipe.id, Text) + seed)
         statement = (
-            select(*_CARD_COLUMNS, recipe_hash.label("recipe_hash"))
+            select(*CARD_COLUMNS, recipe_hash.label("recipe_hash"))
             .order_by(recipe_hash, Recipe.id)
             .limit(FEED_BLOCK_SIZE + 1)
         )
@@ -38,6 +37,6 @@ class FeedRepository:
     async def get_cards(self, ids: list[int]) -> list[RecipeCard]:
         if not ids:
             return []
-        rows = await self.session.execute(select(*_CARD_COLUMNS).where(Recipe.id.in_(ids)))
+        rows = await self.session.execute(select(*CARD_COLUMNS).where(Recipe.id.in_(ids)))
         cards = {row["id"]: RecipeCard.model_validate(row) for row in rows.mappings()}
         return [cards[recipe_id] for recipe_id in ids if recipe_id in cards]

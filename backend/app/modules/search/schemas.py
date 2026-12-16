@@ -58,10 +58,6 @@ class RecipeStepDetail(BaseModel):
 
 
 class RecipeDetail(RecipeCard):
-    ingredients: list[int]
-    diet_tags: list[int]
-    dish_categories: list[int]
-    cuisine_id: int | None
     recipe_steps: list[RecipeStepDetail]
     created_at: datetime
     updated_at: datetime

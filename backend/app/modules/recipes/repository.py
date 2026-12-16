@@ -4,6 +4,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.recipe import Recipe, RecipeCategory, RecipeDietTag, RecipeIngredient, RecipeStep
+from app.modules.catalog.recipe_cards import CARD_COLUMNS
 from app.modules.recipes.schemas import RecipeInput
 from app.schemas.recipe_card import RecipeCard
 
@@ -37,9 +38,11 @@ class RecipeRepository:
 
     @staticmethod
     def _columns(data: RecipeInput) -> dict:
-        return data.model_dump(
-            include={"title", "photo_key", "servings", "cook_time_range_id", "cuisine_id"}
-        )
+        fields = {"title", "photo_key", "servings", "cook_time_range_id", "cuisine_id"}
+        # Старый клиент не присылает это поле. Явный null снимает выбор.
+        if "meal_type_id" in data.model_fields_set:
+            fields.add("meal_type_id")
+        return data.model_dump(include=fields)
 
     def add_contents(self, recipe_id: int, data: RecipeInput) -> None:
         self.session.add_all(
@@ -59,7 +62,7 @@ class RecipeRepository:
         if offset >= total:
             return [], total
         cards = (
-            recipes.with_only_columns(*(getattr(Recipe, name) for name in RecipeCard.model_fields))
+            recipes.with_only_columns(*CARD_COLUMNS)
             .order_by(Recipe.id.desc())
             .offset(offset)
             .limit(per_page)

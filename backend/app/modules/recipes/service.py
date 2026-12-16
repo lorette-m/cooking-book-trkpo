@@ -51,11 +51,16 @@ class RecipeService:
         missing = await DictionariesService(self.session).find_missing_ids(
             ingredients=data.ingredients,
             cuisines=() if data.cuisine_id is None else (data.cuisine_id,),
+            meal_types=() if data.meal_type_id is None else (data.meal_type_id,),
             diet_tags=data.diet_tags,
             dish_categories=data.dish_categories,
             cook_time_ranges=(data.cook_time_range_id,),
         )
-        fields = {"cuisines": "cuisine_id", "cook_time_ranges": "cook_time_range_id"}
+        fields = {
+            "cuisines": "cuisine_id",
+            "meal_types": "meal_type_id",
+            "cook_time_ranges": "cook_time_range_id",
+        }
         for dictionary, ids in missing.items():
             if ids:
                 raise AppError(

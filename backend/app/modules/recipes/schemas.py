@@ -44,6 +44,7 @@ class RecipeInput(BaseModel):
         default_factory=list, max_length=RECIPE_MAX_CATEGORIES
     )
     cuisine_id: DictionaryId | None = None
+    meal_type_id: DictionaryId | None = None
     cook_time_range_id: DictionaryId
     servings: int = Field(strict=True, ge=RECIPE_SERVINGS_MIN, le=RECIPE_SERVINGS_MAX)
     recipe_steps: list[RecipeStepInput] = Field(min_length=1, max_length=RECIPE_MAX_STEPS)

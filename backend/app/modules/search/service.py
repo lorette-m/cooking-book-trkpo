@@ -15,7 +15,8 @@ class SearchService:
 
     async def search(self, params: SearchParams) -> SearchPage:
         version = await get_catalog_version()
-        key = f"cat:v{version}:search:{sha256(params.model_dump_json().encode()).hexdigest()}"
+        digest = sha256(params.model_dump_json().encode()).hexdigest()
+        key = f"cat:v{version}:search:cards-v2:{digest}"
         if version:
             cached = await cache_get(key)
             if cached is not None:
@@ -29,7 +30,7 @@ class SearchService:
 
     async def get_detail(self, recipe_id: int) -> RecipeDetail:
         version = await get_catalog_version()
-        key = f"cat:v{version}:recipe:{recipe_id}"
+        key = f"cat:v{version}:recipe:cards-v2:{recipe_id}"
         if version:
             cached = await cache_get(key)
             if cached is not None:

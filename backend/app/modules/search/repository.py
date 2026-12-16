@@ -4,11 +4,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.recipe import (
     Recipe,
     RecipeCategory,
-    RecipeDietTag,
     RecipeIngredient,
     RecipeStep,
     recipes_with_diet_tags,
 )
+from app.modules.catalog.recipe_cards import CARD_COLUMNS
 from app.modules.search.schemas import RecipeDetail, RecipeStepDetail, SearchParams
 from app.schemas.recipe_card import RecipeCard
 
@@ -51,7 +51,7 @@ class SearchRepository:
             return [], total
 
         cards = (
-            recipes.with_only_columns(*(getattr(Recipe, name) for name in RecipeCard.model_fields))
+            recipes.with_only_columns(*CARD_COLUMNS)
             .order_by(*ordering)
             .limit(params.per_page)
             .offset(offset)
@@ -61,37 +61,19 @@ class SearchRepository:
 
     async def get_detail(self, recipe_id: int) -> RecipeDetail | None:
         await self.session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-        recipe = await self.session.get(Recipe, recipe_id)
+        result = await self.session.execute(
+            select(*CARD_COLUMNS, Recipe.created_at, Recipe.updated_at).where(Recipe.id == recipe_id)
+        )
+        recipe = result.mappings().one_or_none()
         if recipe is None:
             return None
 
-        ingredients = await self.session.scalars(
-            select(RecipeIngredient.ingredient_id)
-            .where(RecipeIngredient.recipe_id == recipe_id)
-            .order_by(RecipeIngredient.ingredient_id)
-        )
-        diets = await self.session.scalars(
-            select(RecipeDietTag.diet_tag_id)
-            .where(RecipeDietTag.recipe_id == recipe_id)
-            .order_by(RecipeDietTag.diet_tag_id)
-        )
-        categories = await self.session.scalars(
-            select(RecipeCategory.category_id)
-            .where(RecipeCategory.recipe_id == recipe_id)
-            .order_by(RecipeCategory.category_id)
-        )
         steps = await self.session.scalars(
             select(RecipeStep).where(RecipeStep.recipe_id == recipe_id).order_by(RecipeStep.step_no)
         )
         return RecipeDetail(
-            **{name: getattr(recipe, name) for name in RecipeCard.model_fields},
-            ingredients=list(ingredients),
-            diet_tags=list(diets),
-            dish_categories=list(categories),
-            cuisine_id=recipe.cuisine_id,
+            **recipe,
             recipe_steps=[
                 RecipeStepDetail.model_validate(step, from_attributes=True) for step in steps
             ],
-            created_at=recipe.created_at,
-            updated_at=recipe.updated_at,
         )

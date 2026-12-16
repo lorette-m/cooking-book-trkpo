@@ -14,6 +14,7 @@ from app.models.dictionary import (
     DietTag,
     DishCategory,
     Ingredient,
+    MealType,
 )
 from app.modules.dictionaries.repository import DictionariesRepository
 from app.modules.dictionaries.schemas import DictionaryResponse
@@ -59,6 +60,7 @@ class DictionariesService:
         *,
         ingredients: Sequence[int] = (),
         cuisines: Sequence[int] = (),
+        meal_types: Sequence[int] = (),
         diet_tags: Sequence[int] = (),
         dish_categories: Sequence[int] = (),
         cook_time_ranges: Sequence[int] = (),
@@ -66,6 +68,7 @@ class DictionariesService:
         dictionaries = (
             (Ingredient, ingredients),
             (Cuisine, cuisines),
+            (MealType, meal_types),
             (DietTag, diet_tags),
             (DishCategory, dish_categories),
             (CookTimeRange, cook_time_ranges),
